@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import type { MouseEvent } from "react";
 import type { RowData } from "./useContacts";
+
 import {
   fetchExpertCount,
   fetchExpertList,
@@ -20,101 +21,141 @@ type UseExpertListProps = {
   apiUrl: string;
   userContact: string;
   rows: RowData[];
+  sessionToken: string;
   getRowContact: (row: RowData) => string;
 };
 
 export function useExpertList({
   apiUrl,
   userContact,
+  sessionToken,
   rows,
   getRowContact,
 }: UseExpertListProps) {
   const [expertContactIds, setExpertContactIds] = useState<string[]>([]);
   const [registeredPersonCount, setRegisteredPersonCount] = useState(1);
-  const [expertCounts, setExpertCounts] = useState<Record<string, number>>(
-    {}
-  );
+  const [expertCounts, setExpertCounts] = useState<Record<string, number>>({});
 
   const [showExpertPopup, setShowExpertPopup] = useState(false);
   const [selectedExpertName, setSelectedExpertName] = useState("");
   const [expertPeople, setExpertPeople] = useState<ExpertPerson[]>([]);
   const [expertPeopleLoading, setExpertPeopleLoading] = useState(false);
 
-  // Fetch the logged-in user's registered-person count
-useEffect(() => {
-  if (!userContact) return;
+  // 1. Fetch logged-in user's registered-person count
+  useEffect(() => {
+    if (!userContact || !sessionToken) return;
 
-  const fetchRegisteredPersonCount = async () => {
-    try {
-      const result = await fetchExpertCount(apiUrl, userContact);
+    let isMounted = true;
 
-      if (result.success) {
-        setRegisteredPersonCount(result.count ?? 1);
-      }
-    } catch (error) {
-      console.error("Fetch registered person count error:", error);
-    }
-  };
+    const fetchRegisteredPersonCount = async () => {
+      try {
+        const result = await fetchExpertCount(
+          apiUrl,
+          sessionToken,
+          userContact
+        );
 
-  fetchRegisteredPersonCount();
-}, [apiUrl, userContact]);
-
-  // Fetch expert counts for all contacts
-useEffect(() => {
-  if (rows.length === 0) {
-    setExpertCounts({});
-    return;
-  }
-
-  const fetchAllExpertCounts = async () => {
-    const uniqueContacts = [
-      ...new Set(rows.map(getRowContact).filter(Boolean)),
-    ];
-
-    const counts: Record<string, number> = {};
-
-    await Promise.all(
-      uniqueContacts.map(async (contact) => {
-        try {
-          const result = await fetchExpertCount(apiUrl, contact);
-
-          if (result.success) {
-            counts[contact] = result.count ?? 0;
-          }
-        } catch (error) {
-          console.error(`Expert count error for ${contact}:`, error);
+        if (isMounted && result.success) {
+          setRegisteredPersonCount(result.count ?? 1);
         }
-      })
-    );
-
-    setExpertCounts(counts);
-  };
-
-  fetchAllExpertCounts();
-}, [apiUrl, rows]);
-
-  // Fetch the logged-in user's Expert List
-useEffect(() => {
-  if (!userContact) return;
-
-  const fetchUserExpertList = async () => {
-    try {
-      const result = await fetchExpertList(apiUrl, userContact);
-
-      if (result.success) {
-        setExpertContactIds(result.contacts || []);
-      } else {
-        console.error("Expert List error:", result.message);
+      } catch (error) {
+        if (isMounted) {
+          console.error("Fetch registered person count error:", error);
+        }
       }
-    } catch (error) {
-      console.error("Fetch Expert List error:", error);
+    };
+
+    fetchRegisteredPersonCount();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [apiUrl, userContact, sessionToken]);
+
+  // 2. Fetch expert counts for all contacts
+  useEffect(() => {
+    if (!sessionToken || rows.length === 0) {
+      setExpertCounts({});
+      return;
     }
-  };
 
-  fetchUserExpertList();
-}, [apiUrl, userContact]);
+    let isMounted = true;
 
-  // Open Expert People popup and fetch its people
+    const fetchAllExpertCounts = async () => {
+      try {
+        const uniqueContacts = [
+          ...new Set(rows.map(getRowContact).filter(Boolean)),
+        ];
+
+        const counts: Record<string, number> = {};
+
+        await Promise.all(
+          uniqueContacts.map(async (contact) => {
+            try {
+              const result = await fetchExpertCount(
+                apiUrl,
+                sessionToken,
+                contact
+              );
+
+              if (result.success) {
+                counts[contact] = result.count ?? 0;
+              }
+            } catch (error) {
+              console.error(`Expert count error for ${contact}:`, error);
+            }
+          })
+        );
+
+        if (isMounted) {
+          setExpertCounts(counts);
+        }
+      } catch (error) {
+        if (isMounted) {
+          console.error("Fetch all expert counts error:", error);
+        }
+      }
+    };
+
+    fetchAllExpertCounts();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [apiUrl, rows, sessionToken, getRowContact]);
+
+  // 3. Fetch logged-in user's Expert List
+  useEffect(() => {
+    if (!userContact || !sessionToken) return;
+
+    let isMounted = true;
+
+    const fetchUserExpertList = async () => {
+      try {
+        const result = await fetchExpertList(apiUrl, sessionToken);
+
+        if (!isMounted) return;
+
+        if (result.success) {
+          setExpertContactIds(result.contacts || []);
+        } else {
+          console.error("Expert List error:", result.message);
+        }
+      } catch (error) {
+        if (isMounted) {
+          console.error("Fetch Expert List error:", error);
+        }
+      }
+    };
+
+    fetchUserExpertList();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [apiUrl, userContact, sessionToken]);
+
+  // 4. Open Expert People popup and fetch its people
   const handleExpertBadgeClick = async (
     row: RowData,
     event: MouseEvent
@@ -142,6 +183,7 @@ useEffect(() => {
     try {
       const result = await fetchExpertAddedPeople(
         apiUrl,
+        sessionToken,
         expertContact
       );
 
@@ -162,68 +204,68 @@ useEffect(() => {
       );
     } finally {
       setExpertPeopleLoading(false);
-}
+    }
   };
 
-  // Add a contact to the logged-in user's Expert List
-const addToExpertList = async (row: RowData) => {
-  const expertContact = getRowContact(row);
+  // 5. Add contact to logged-in user's Expert List
+  const addToExpertList = async (row: RowData) => {
+    const expertContact = getRowContact(row);
 
-  if (!expertContact) return;
+    if (!expertContact || !sessionToken) return;
 
-  try {
-    const result = await addExpert(
-      apiUrl,
-      userContact,
-      expertContact
-    );
+    try {
+      const result = await addExpert(
+        apiUrl,
+        sessionToken,
+        expertContact
+      );
 
-    if (!result.success) {
-      alert(result.message || "Unable to add to Expert List.");
-      return;
+      if (!result.success) {
+        alert(result.message || "Unable to add to Expert List.");
+        return;
+      }
+
+      setExpertContactIds((previous) =>
+        previous.includes(expertContact)
+          ? previous
+          : [...previous, expertContact]
+      );
+
+      alert("Added to Expert List successfully.");
+    } catch (error) {
+      console.error("Add to Expert List error:", error);
+      alert("Unable to add to Expert List. Please try again.");
     }
+  };
 
-    setExpertContactIds((previous) =>
-      previous.includes(expertContact)
-        ? previous
-        : [...previous, expertContact]
-    );
+  // 6. Remove contact from logged-in user's Expert List
+  const removeFromExpertList = async (row: RowData) => {
+    const expertContact = getRowContact(row);
 
-    alert("Added to Expert List successfully.");
-  } catch (error) {
-    console.error("Add to Expert List error:", error);
-    alert("Unable to add to Expert List. Please try again.");
-  }
-};
+    if (!expertContact || !sessionToken) return;
 
-  // Remove a contact from the logged-in user's Expert List
-const removeFromExpertList = async (row: RowData) => {
-  const expertContact = getRowContact(row);
+    try {
+      const result = await removeExpert(
+        apiUrl,
+        sessionToken,
+        expertContact
+      );
 
-  if (!expertContact) return;
+      if (!result.success) {
+        alert(result.message || "Unable to remove from Expert List.");
+        return;
+      }
 
-  try {
-    const result = await removeExpert(
-      apiUrl,
-      userContact,
-      expertContact
-    );
+      setExpertContactIds((previous) =>
+        previous.filter((contact) => contact !== expertContact)
+      );
 
-    if (!result.success) {
-      alert(result.message || "Unable to remove from Expert List.");
-      return;
+      alert("Removed from Expert List successfully.");
+    } catch (error) {
+      console.error("Remove from Expert List error:", error);
+      alert("Unable to remove from Expert List. Please try again.");
     }
-
-    setExpertContactIds((previous) =>
-      previous.filter((contact) => contact !== expertContact)
-    );
-
-    alert("Removed from Expert List successfully.");
-  } catch (error) {
-    console.error("Remove from Expert List error:", error);
-    alert("Unable to remove from Expert List. Please try again.");
-  }
-};
+  };
 
   return {
     expertContactIds,

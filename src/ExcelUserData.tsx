@@ -1,11 +1,10 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import "./App.css";
 import ProfilePage from "./ProfilePage";
 import "./ProfilePage.css";
 import DashboardHeader from "./DashboardHeader";
 import PrivacySettings from "./PrivacySettings";
-import ExpertPeoplePopup from "./components/ExpertPeoplePopup";
 import DashboardWelcome from "./components/DashboardWelcome";
 import DashboardToolbar from "./components/DashboardToolbar";
 import ContactCard from "./components/ContactCard";
@@ -13,7 +12,12 @@ import ContactFormPopup from "./components/ContactFormPopup";
 import { useContacts, type RowData } from "./hooks/useContacts";
 import { useExpertList } from "./hooks/useExpertList";
 import { useGooglePlaces } from "./hooks/useGooglePlaces";
-// import { postContactApi } from "./services/contactApi";
+import {
+  sendContactRequest,
+  getPendingContactRequests,
+  type PendingContactRequest,
+} from "./services/contactApi";
+import PendingContactRequests from "./components/PendingContactRequests";
 
 
 type ExcelDataProps = {
@@ -24,6 +28,7 @@ type ExcelDataProps = {
     contact: string;
     address: string;
     password: string;
+    sessionToken: string;
   };
   onLogout: () => void;
   onUpdateUser: (updatedDetails: {
@@ -54,7 +59,6 @@ function ExcelData({
   const location = useLocation();
 
   const userContact = user.contact;
-  const userName = user.name;
 
   const {
   rows,
@@ -85,10 +89,12 @@ function ExcelData({
   getOwnerHeader,
   getRowContact,
   isAddedByCurrentUser,
+  refreshContacts,
 } = useContacts({
   apiUrl: API_URL,
-  userContact,
-  userName,
+  userContact: user.contact,
+  userName: user.name,
+  sessionToken: user.sessionToken,
 });
 
   const [filterType, setFilterType] = useState<"my" | "expert" | "all">("my");
@@ -98,25 +104,90 @@ function ExcelData({
   const editProfileLocationRef = useRef<HTMLDivElement>(null);
   const [privacyLoading, setPrivacyLoading] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
+  const [requestingOwnerId, setRequestingOwnerId] =
+  useState<string | null>(null);
 
 const {
   expertContactIds,
   registeredPersonCount,
   expertCounts,
-  showExpertPopup,
-  setShowExpertPopup,
-  selectedExpertName,
-  expertPeople,
-  expertPeopleLoading,
   handleExpertBadgeClick,
   addToExpertList,
   removeFromExpertList,
 } = useExpertList({
   apiUrl: API_URL,
   userContact,
+  sessionToken: user.sessionToken,
   rows,
   getRowContact,
 });
+
+const [pendingRequests, setPendingRequests] = useState<
+  PendingContactRequest[]
+>([]);
+
+
+const loadPendingRequests = async () => {
+  if (!user.sessionToken) return;
+
+  try {
+
+    const requests = await getPendingContactRequests(
+      API_URL,
+      user.sessionToken
+    );
+
+    setPendingRequests(requests);
+  } catch (error) {
+    console.error("Unable to load pending contact requests:", error);
+  } finally {
+
+  }
+};
+
+
+// 1. Refresh contact statuses every 10 seconds.
+useEffect(() => {
+  if (!user.sessionToken) return;
+
+  const intervalId = window.setInterval(() => {
+    refreshContacts().catch((error) => {
+      console.error("Unable to refresh contacts:", error);
+    });
+  }, 10000);
+
+  return () => {
+    window.clearInterval(intervalId);
+  };
+}, [user.sessionToken, refreshContacts]);
+
+// 2. Refresh incoming contact requests every 15 seconds.
+useEffect(() => {
+  if (!user.sessionToken) return;
+
+  const fetchRequests = async () => {
+    try {
+      const requests = await getPendingContactRequests(
+        API_URL,
+        user.sessionToken
+      );
+
+      setPendingRequests(requests);
+    } catch (error) {
+      console.error("Unable to fetch pending requests:", error);
+    }
+  };
+
+  // Fetch immediately when dashboard opens.
+  fetchRequests();
+
+  const intervalId = window.setInterval(fetchRequests, 15000);
+
+  return () => {
+    window.clearInterval(intervalId);
+  };
+}, [user.sessionToken]);
+
 
 
 
@@ -149,35 +220,60 @@ const maskContactNumber = (contact: string) => {
   return "*".repeat(number.length - 4) + number.slice(-4);
 };
 
-const getDisplayContact = (row: any) => {
-  const contact = String(row.Contact || row.contact || "");
 
-  const normalize = (value: any) =>
-    String(value || "").replace(/\D/g, "");
+const handleRequestContact = async (row: RowData) => {
+  const ownerPublicId = String(
+    row.ContactRequestOwnerId || ""
+  );
 
-  const currentUserContact = normalize(userContact);
-  const personContact = normalize(contact);
-  const addedBy = normalize(row.AddedBy);
-
-  const isOwnContact =
-    personContact === currentUserContact;
-
-  const isAddedByCurrentUser =
-    addedBy === currentUserContact;
-
-  const isVisibleToAll =
-    row.ContactVisibleToAll !== false &&
-    String(row.ContactVisibleToAll).toLowerCase() !== "false";
-
-  if (
-    isOwnContact ||
-    isAddedByCurrentUser ||
-    isVisibleToAll
-  ) {
-    return contact;
+  if (!ownerPublicId) {
+    alert("Unable to identify this contact's owner.");
+    return;
   }
 
-  return maskContactNumber(contact);
+  if (!user.sessionToken) {
+    alert("Your login session has expired. Please log in again.");
+    return;
+  }
+
+  try {
+    setRequestingOwnerId(ownerPublicId);
+
+    const result = await sendContactRequest(
+      API_URL,
+      user.sessionToken,
+      ownerPublicId
+    );
+
+    if (!result.success) {
+      throw new Error(
+        result.message || "Unable to send contact request."
+      );
+    }
+
+    // Reload contacts to get the latest request status.
+    await refreshContacts();
+
+    alert("Contact number request sent successfully.");
+  } catch (error) {
+    alert(
+      error instanceof Error
+        ? error.message
+        : "Unable to send contact request. Please try again."
+    );
+  } finally {
+    setRequestingOwnerId(null);
+  }
+};
+const getDisplayContact = (row: RowData) => {
+  // Backend controls whether the full number is authorized.
+  if (row.ContactDisplay !== undefined) {
+    return String(row.ContactDisplay || "");
+  }
+
+  return maskContactNumber(
+    String(row.Contact || row.contact || "")
+  );
 };
 
 const professionGroups: ProfessionGroup[] = [
@@ -452,13 +548,14 @@ const handleSaveProfile = async () => {
   }
 };
 
+
 const handleDeleteAccount = async () => {
   try {
     const response = await fetch(API_URL, {
       method: "POST",
       body: JSON.stringify({
         action: "deleteAccount",
-        contact: user.contact,
+        sessionToken: user.sessionToken,
       }),
     });
 
@@ -480,6 +577,7 @@ const handleDeleteAccount = async () => {
       : new Error("Unable to delete account. Please try again.");
   }
 };
+
 
 const getCityState = (address: string) => {
   if (!address) return "";
@@ -648,6 +746,34 @@ if (location.pathname === "/profile") {
 
 if (loading) return <p>Loading spreadsheet data...</p>;
 
+
+// PENDING CONTACT REQUESTS PAGE
+if (location.pathname === "/pending-requests") {
+  return (
+    <div className="contacts-dashboard">
+      <DashboardHeader
+        user={user}
+        onLogout={onLogout}
+        onProfileClick={() => navigate("/profile")}
+        onPrivacyClick={() => navigate("/privacy")}
+        pendingRequestCount={pendingRequests.length}
+        onNotificationClick={loadPendingRequests}
+      />
+
+      <PendingContactRequests
+        apiUrl={API_URL}
+        sessionToken={user.sessionToken}
+        requests={pendingRequests}
+        onRequestUpdated={async () => {
+          await loadPendingRequests();
+          await refreshContacts();
+        }}
+        onBack={() => navigate("/dashboard")}
+      />
+    </div>
+  );
+}
+
 return (
   <div className="contacts-dashboard">
 
@@ -659,7 +785,13 @@ return (
   onLogout={onLogout}
   onProfileClick={() => navigate("/profile")}
   onPrivacyClick={() => navigate("/privacy")}
+  pendingRequestCount={pendingRequests.length}
+  onNotificationClick={() => {
+    navigate("/pending-requests");
+    loadPendingRequests();
+  }}
 />
+
 
 
 {/* Welcome section and Add Contact button */}
@@ -754,6 +886,10 @@ return (
           onAddToExpertList={addToExpertList}
           onRemoveFromExpertList={removeFromExpertList}
           disabled={isAdding || saving}
+          onRequestContact={handleRequestContact}
+          isRequestingContact={
+            requestingOwnerId === String(row.ContactRequestOwnerId || "")
+          }
         />
       );
     })}
@@ -783,13 +919,6 @@ return (
       isFormValid={isFormValid}
 />
 
-    <ExpertPeoplePopup
-      show={showExpertPopup}
-      expertName={selectedExpertName}
-      people={expertPeople}
-      loading={expertPeopleLoading}
-      onClose={() => setShowExpertPopup(false)}
-    />
   </div>
 );
 }

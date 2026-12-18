@@ -31,6 +31,8 @@ type ContactCardProps = {
   onDelete: (index: number) => void;
   onAddToExpertList: (row: RowData) => void;
   onRemoveFromExpertList: (row: RowData) => void;
+  onRequestContact: (row: RowData) => void;
+  isRequestingContact: boolean;
 
   disabled: boolean;
 };
@@ -55,6 +57,8 @@ function ContactCard({
   onDelete,
   onAddToExpertList,
   onRemoveFromExpertList,
+  onRequestContact,
+  isRequestingContact,
   disabled,
 }: ContactCardProps) {
   return (
@@ -162,26 +166,21 @@ function ContactCard({
               const normalizedHeader = header
                 .trim()
                 .toLowerCase()
-                .replace(/\s+/g, "");
+                .replace(/[\s_-]/g, "");
 
-              if (
-                normalizedHeader === "name" ||
-                normalizedHeader === "profession" ||
-                normalizedHeader === "email" ||
-                normalizedHeader === "emailaddress" ||
-                normalizedHeader === "contactvisibletoall"
-              ) {
-                return false;
-              }
+              const hiddenFields = [
+                "name",
+                "profession",
+                "email",
+                "emailaddress",
+                "contactvisibletoall",
+                "addedby",
+                "contactrequestownerid",
+                "contactdisplay",
+                "contactrequeststatus",
+              ];
 
-              if (
-                filterType === "my" &&
-                normalizedHeader === "addedby"
-              ) {
-                return false;
-              }
-
-              return true;
+              return !hiddenFields.includes(normalizedHeader);
             })
             .map((header) => (
               <div
@@ -283,7 +282,58 @@ function ContactCard({
               Remove from Expert List
             </button>
           )}
+          {/* Request private contact number */}
+          {(() => {
+            const ownerPublicId = String(
+              row.ContactRequestOwnerId || ""
+            );
 
+            const contactNumber = String(row.Contact || "");
+
+            const requestStatus = String(
+              row.ContactRequestStatus || "None"
+            );
+
+            const isPrivateContact =
+              ownerPublicId !== "" && contactNumber === "";
+
+            if (!isPrivateContact) return null;
+
+            if (requestStatus === "Accepted") return null;
+
+            if (requestStatus === "Pending") {
+              return (
+                <button
+                  type="button"
+                  className="action-btn"
+                  disabled
+                >
+                  Pending Request for contact Number
+                </button>
+              );
+            }
+
+            if (
+              requestStatus === "None" ||
+              requestStatus === "NotRequested" ||
+              requestStatus === "Rejected"
+            ) {
+              return (
+                <button
+                  type="button"
+                  className="action-btn expert-btn"
+                  onClick={() => onRequestContact(row)}
+                  disabled={disabled || isRequestingContact}
+                >
+                  {isRequestingContact
+                    ? "Sending Request..."
+                    : "Request for contact Number"}
+                </button>
+              );
+            }
+
+            return null;
+          })()}
         </div>
 
       </div>

@@ -27,10 +27,12 @@ export type ExpertCountResponse = ApiResponse & {
  */
 export async function fetchExpertCount(
   apiUrl: string,
+  sessionToken: string,
   expertContact: string
 ): Promise<ExpertCountResponse> {
   return postContactApi<ExpertCountResponse>(apiUrl, {
     action: "getExpertCount",
+    sessionToken,
     expertContact,
   });
 }
@@ -40,11 +42,11 @@ export async function fetchExpertCount(
  */
 export async function fetchExpertList(
   apiUrl: string,
-  userContact: string
+  sessionToken: string
 ): Promise<ExpertListResponse> {
   return postContactApi<ExpertListResponse>(apiUrl, {
     action: "getExpertList",
-    addedBy: userContact,
+    sessionToken,
   });
 }
 
@@ -53,10 +55,12 @@ export async function fetchExpertList(
  */
 export async function fetchExpertAddedPeople(
   apiUrl: string,
+  sessionToken: string,
   expertContact: string
 ): Promise<ExpertPeopleResponse> {
   return postContactApi<ExpertPeopleResponse>(apiUrl, {
     action: "getExpertAddedPeople",
+    sessionToken,
     expertContact,
   });
 }
@@ -66,12 +70,12 @@ export async function fetchExpertAddedPeople(
  */
 export async function addExpert(
   apiUrl: string,
-  userContact: string,
+  sessionToken: string,
   expertContact: string
 ): Promise<ApiResponse> {
   return postContactApi<ApiResponse>(apiUrl, {
     action: "addToExpertList",
-    addedBy: userContact,
+    sessionToken,
     expertContact,
   });
 }
@@ -81,12 +85,12 @@ export async function addExpert(
  */
 export async function removeExpert(
   apiUrl: string,
-  userContact: string,
+  sessionToken: string,
   expertContact: string
 ): Promise<ApiResponse> {
   return postContactApi<ApiResponse>(apiUrl, {
     action: "removeFromExpertList",
-    addedBy: userContact,
+    sessionToken,
     expertContact,
   });
 }

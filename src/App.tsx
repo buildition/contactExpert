@@ -14,10 +14,11 @@ type User = {
   profession: string;
   description: string;
   contact: string;
-  // email: string;
   address: string;
   password: string;
+  sessionToken: string;
 };
+
 
 setOptions({
   key: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
@@ -39,7 +40,9 @@ const getStoredUser = (): StoredUser | null => {
 
     const parsedUser = JSON.parse(savedUser);
 
-    if (!parsedUser.contact) return null;
+    if (!parsedUser.contact || !parsedUser.sessionToken) {
+      return null;
+    }
 
     return {
       name: parsedUser.name || "",
@@ -47,6 +50,7 @@ const getStoredUser = (): StoredUser | null => {
       description: parsedUser.description || "",
       contact: parsedUser.contact,
       address: parsedUser.address || "",
+      sessionToken: parsedUser.sessionToken,
     };
   } catch {
     return null;
@@ -91,6 +95,7 @@ const [user, setUser] = useState<User>(() => {
         contact: "",
         address: "",
         password: "",
+        sessionToken: "",
       };
 });
 
@@ -448,6 +453,7 @@ if (contactExists || checkingContact) {
       // email: "",
       address: "",
       password: "",
+      sessionToken: "",
     });
   } catch {
     setMessage("Unable to connect to the server.");
@@ -499,15 +505,12 @@ const handleLogin = async (
       String(visibility)
     );
 
-    setUser((previous) => ({
-      ...previous,
-      name: result.user.name || "",
-      profession: result.user.profession || "",
-      contact: result.user.contact || "",
-      // email: result.user.email || "",
-      address: result.user.address || "",
-      password: "",
-    }));
+    if (!result.user.sessionToken) {
+      setMessage(
+        "Login successful, but session token was not returned. Please check your Google Apps Script."
+      );
+      return;
+    }
 
     const loggedInUser: StoredUser = {
       name: result.user.name || "",
@@ -515,6 +518,7 @@ const handleLogin = async (
       description: result.user.description || "",
       contact: result.user.contact || "",
       address: result.user.address || "",
+      sessionToken: result.user.sessionToken,
     };
 
     // Save user profile in localStorage
@@ -539,7 +543,12 @@ const handleLogin = async (
 
 
 
+
 const handlePrivacyChange = async (visible: boolean) => {
+  if (!user.sessionToken) {
+    throw new Error("Session expired. Please log in again.");
+  }
+
   const response = await fetch(API_URL, {
     method: "POST",
     headers: {
@@ -547,7 +556,7 @@ const handlePrivacyChange = async (visible: boolean) => {
     },
     body: JSON.stringify({
       action: "updatePrivacy",
-      contact: user.contact,
+      sessionToken: user.sessionToken,
       isContactVisible: visible,
     }),
   });
@@ -570,6 +579,7 @@ const handlePrivacyChange = async (visible: boolean) => {
   );
 };
 
+
 const handleLogout = () => {
 
   // Clear saved login session
@@ -581,17 +591,19 @@ const handleLogout = () => {
   setIsSignup(false);
 
   // Reset user details
-  setUser({
-    name: "",
-    profession: "",
-    description: "",
-    contact: "",
-    address: "",
-    password: "",
-  });
+setUser({
+  name: "",
+  profession: "",
+  description: "",
+  contact: "",
+  address: "",
+  password: "",
+  sessionToken: "",
+});
 
   setMessage("");
 };
+
 
 
 
@@ -603,11 +615,13 @@ const handleUpdateUser = async (updatedDetails: {
   address: string;
 }) => {
   try {
-    const originalContact = user.contact;
+    if (!user.sessionToken) {
+      throw new Error("Session expired. Please log in again.");
+    }
 
     const payload = {
       action: "updateProfile",
-      originalContact,
+      sessionToken: user.sessionToken,
       name: updatedDetails.name,
       profession: updatedDetails.profession,
       description: updatedDetails.description,
@@ -617,6 +631,9 @@ const handleUpdateUser = async (updatedDetails: {
 
     const response = await fetch(API_URL, {
       method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8",
+      },
       body: JSON.stringify(payload),
     });
 
@@ -636,6 +653,7 @@ const handleUpdateUser = async (updatedDetails: {
       description: result.user.description || "",
       contact: result.user.contact || "",
       address: result.user.address || "",
+      sessionToken: result.user.sessionToken || user.sessionToken,
     };
 
     setUser({
@@ -653,6 +671,7 @@ const handleUpdateUser = async (updatedDetails: {
     throw error;
   }
 };
+
 
 
 
@@ -991,6 +1010,7 @@ console.log({
           contact: "",
           address: "",
           password: "",
+          sessionToken: "",
         });
 
         navigate(nextIsSignup ? "/signup" : "/login");

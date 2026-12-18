@@ -1,11 +1,17 @@
 
 /**
- * Contact row data from Google Sheets
+ * Contact row data returned by Google Sheets API
  */
 export type RowData = Record<
   string,
   string | number | boolean | null | undefined
->;
+> & {
+  Contact?: string;
+  ContactDisplay?: string;
+  ContactVisibleToAll?: boolean | string;
+  ContactRequestOwnerId?: string;
+  ContactRequestStatus?: "None" | "Pending" | "Accepted" | "Rejected";
+};
 
 /**
  * Contact form fields

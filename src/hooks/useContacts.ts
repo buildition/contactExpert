@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   fetchContacts,
   postContactApi,
@@ -12,6 +12,7 @@ type UseContactsProps = {
   apiUrl: string;
   userContact: string;
   userName: string;
+  sessionToken: string;
 };
 
 type ApiResponse = {
@@ -23,6 +24,7 @@ export function useContacts({
   apiUrl,
   userContact,
   userName,
+  sessionToken,
 }: UseContactsProps) {
   const [rows, setRows] = useState<RowData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,27 +44,67 @@ export function useContacts({
 
   // Fetch contacts from Google Sheet
 // Fetch contacts from Google Sheet
+// Fetch and refresh contacts from Google Sheet
+const refreshContacts = useCallback(async () => {
+  try {
+    setError("");
+
+    const data = await fetchContacts<RowData>(
+      apiUrl,
+      sessionToken
+    );
+
+    setRows(data);
+    return data;
+  } catch (err) {
+    const message =
+      err instanceof Error
+        ? err.message
+        : "Something went wrong while loading data.";
+
+    setError(message);
+    throw err;
+  }
+}, [apiUrl, sessionToken]);
+
+// Initial contacts loading
 useEffect(() => {
-  async function fetchExcelData() {
+  let isMounted = true;
+
+  async function loadContacts() {
     try {
       setLoading(true);
       setError("");
 
-      const data = await fetchContacts<RowData>(apiUrl);
-      setRows(data);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong while loading data."
+      const data = await fetchContacts<RowData>(
+        apiUrl,
+        sessionToken
       );
+
+      if (isMounted) {
+        setRows(data);
+      }
+    } catch (err) {
+      if (isMounted) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong while loading data."
+        );
+      }
     } finally {
-      setLoading(false);
+      if (isMounted) {
+        setLoading(false);
+      }
     }
   }
 
-  fetchExcelData();
-}, [apiUrl]);
+  loadContacts();
+
+  return () => {
+    isMounted = false;
+  };
+}, [apiUrl, sessionToken]);
 
   // Contact column helpers
   const getContactHeader = (row: RowData) =>
@@ -86,10 +128,22 @@ useEffect(() => {
         header.trim().toLowerCase().replace(/\s+/g, "") === "addedby"
     );
 
-  const getRowContact = (row: RowData) => {
-    const contactHeader = getContactHeader(row);
-    return contactHeader ? normalizeContact(row[contactHeader]) : "";
-  };
+const getRowContact = useCallback((row: RowData): string => {
+  const contactHeader = Object.keys(row).find((header) =>
+    [
+      "contact",
+      "contactnumber",
+      "mobile",
+      "mobilenumber",
+      "phone",
+      "phonenumber",
+    ].includes(header.trim().toLowerCase().replace(/[\s_-]/g, ""))
+  );
+
+  return contactHeader
+    ? String(row[contactHeader] ?? "").replace(/\D/g, "")
+    : "";
+}, []);
 
   const isAddedByCurrentUser = (row: RowData) => {
     const ownerHeader = getOwnerHeader(row);
@@ -431,5 +485,6 @@ const handleDelete = async (originalIndex: number) => {
     getOwnerHeader,
     getRowContact,
     isAddedByCurrentUser,
+    refreshContacts,
   };
 }

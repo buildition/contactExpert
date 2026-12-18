@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import contactLinkLogo from "./assets/images/Contact_Link_Logo.png";
+import "./DashboardHeader.css";
 
 type DashboardHeaderProps = {
   user: {
@@ -10,6 +11,8 @@ type DashboardHeaderProps = {
   onProfileClick?: () => void;
   onPrivacyClick?: () => void;
   profileLabel?: string;
+  pendingRequestCount?: number;
+  onNotificationClick?: () => void;
 };
 
 function DashboardHeader({
@@ -18,6 +21,8 @@ function DashboardHeader({
   onProfileClick,
   onPrivacyClick,
   profileLabel = "My Profile",
+  pendingRequestCount = 0,
+  onNotificationClick,
 }: DashboardHeaderProps) {
   const profileDropdownRef = useRef<HTMLDetailsElement>(null);
 
@@ -60,12 +65,45 @@ function DashboardHeader({
           className="brand-logo dashboard-logo"
         />
       </div>
+{/* Notification Bell */}
+{/* Header Right Section */}
+<div className="header-right-section">
 
-      {/* User Profile Dropdown */}
-      <details
-        className="header-profile-dropdown"
-        ref={profileDropdownRef}
-      >
+  {/* Outline Notification Bell */}
+  <button
+    type="button"
+    className="header-notification-btn"
+    onClick={onNotificationClick}
+    title="Pending Contact Requests"
+    aria-label="Pending contact requests"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="23"
+      height="23"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+      <path d="M10 21h4" />
+    </svg>
+
+    {pendingRequestCount > 0 && (
+      <span className="header-notification-count">
+        {pendingRequestCount > 99 ? "99+" : pendingRequestCount}
+      </span>
+    )}
+  </button>
+
+  {/* User Profile Dropdown */}
+  <details
+    className="header-profile-dropdown"
+    ref={profileDropdownRef}
+  >
         <summary className="header-profile-trigger">
           <div className="header-user-avatar">
             {user.name?.charAt(0).toUpperCase() || "U"}
@@ -120,6 +158,7 @@ function DashboardHeader({
           </button>
         </div>
       </details>
+      </div>
     </header>
   );
 }
