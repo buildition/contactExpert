@@ -20,10 +20,20 @@ type ApiResponse = {
   message?: string;
 };
 
+const HIDDEN_ADD_FIELDS = [
+  "contactrequestownerid",
+  "contactdisplay",
+  "contactrequeststatus",
+];
+
+const isHiddenAddField = (header: string) =>
+  HIDDEN_ADD_FIELDS.includes(
+    header.trim().toLowerCase().replace(/[\s_-]/g, "")
+  );
+
 export function useContacts({
   apiUrl,
   userContact,
-  userName,
   sessionToken,
 }: UseContactsProps) {
   const [rows, setRows] = useState<RowData[]>([]);
@@ -171,38 +181,30 @@ const getRowContact = useCallback((row: RowData): string => {
     header.trim().toLowerCase() === "name";
 
   // Open Add Contact popup
-  const handleAdd = () => {
-    setError("");
-    setDuplicateContact(false);
+const handleAdd = () => {
+  setError("");
+  setDuplicateContact(false);
 
-    if (rows.length === 0) {
-      setError("No column headers are available.");
-      return;
-    }
+  if (rows.length === 0) {
+    setError("No column headers are available.");
+    return;
+  }
 
-    const currentHeaders = Object.keys(rows[0]);
-    const newRow: RowData = {};
+  const currentHeaders = Object.keys(rows[0]);
+  const newRow: RowData = {};
 
-    currentHeaders.forEach((header) => {
-      newRow[header] = "";
-    });
+  currentHeaders.forEach((header) => {
+    newRow[header] = "";
+  });
 
-    const addedByHeader = currentHeaders.find(
-      (header) =>
-        header.trim().toLowerCase().replace(/\s+/g, "") === "addedby"
-    );
-
-    if (addedByHeader) {
-      newRow[addedByHeader] = `${userName} (${userContact})`;
-    }
-
-    setEditRow(newRow);
-    setEditingIndex(null);
-    setIsAdding(true);
-    setShowAddPopup(true);
-    setNameError("");
-    setContactError("");
-  };
+  // Backend will manage AddedBy.
+  setEditRow(newRow);
+  setEditingIndex(null);
+  setIsAdding(true);
+  setShowAddPopup(true);
+  setNameError("");
+  setContactError("");
+};
 
   // Open Edit Contact popup
   const handleEdit = (originalIndex: number) => {
@@ -271,22 +273,24 @@ const getRowContact = useCallback((row: RowData): string => {
     }
   };
 
-  const isRequiredField = (header: string) => {
-    const normalized = header
-      .trim()
-      .toLowerCase()
-      .replace(/[\s\_-]/g, "");
+const isRequiredField = (header: string) => {
+  const normalized = header
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]/g, "");
 
-    const optionalFields = [
-      "description",
-      "email",
-      "emailaddress",
-      "addedby",
-      "contactvisibletoall",
-    ];
+  const optionalFields = [
+    "description",
+    "email",
+    "emailaddress",
+    "addedby",
+    "contactvisibletoall",
+  ];
 
-    return !optionalFields.includes(normalized);
-  };
+  if (isHiddenAddField(header)) return false;
+
+  return !optionalFields.includes(normalized);
+};
 
   const isFormValid = () => {
     if (!isAdding) return true;
@@ -305,38 +309,43 @@ const getRowContact = useCallback((row: RowData): string => {
     return requiredFieldsValid && validContact && !duplicateContact;
   };
 
-  // Save new or edited contact
 const handleSave = async () => {
+  if (saving) return;
+
   if (isAdding && duplicateContact) {
     setError("Mobile number already exists!");
     return;
   }
 
-  if (saving) return;
   if (!isAdding && editingIndex === null) return;
 
   setError("");
 
   if (isAdding) {
     const nameHeader = headers.find(isNameHeader);
+    const contactHeader = headers.find(isContactHeader);
 
-    if (nameHeader) {
-      const enteredName = String(editRow[nameHeader] ?? "").trim();
+    const enteredName = nameHeader
+      ? String(editRow[nameHeader] ?? "").trim()
+      : "";
 
-      if (!enteredName) {
-        setNameError("Name is required.");
-        return;
-      }
+    const enteredContact = contactHeader
+      ? normalizeContact(editRow[contactHeader])
+      : "";
 
-      if (!/^[A-Za-z\s]+$/.test(enteredName)) {
-        setNameError("Name should contain letters only.");
-        return;
-      }
+    if (!enteredName || !/^[A-Za-z\s]+$/.test(enteredName)) {
+      setNameError("Please enter a valid name.");
+      return;
+    }
 
-      if (enteredName.length > 50) {
-        setNameError("Name cannot exceed 50 characters.");
-        return;
-      }
+    if (enteredName.length > 50) {
+      setNameError("Name cannot exceed 50 characters.");
+      return;
+    }
+
+    if (!/^[6-9]\d{9}$/.test(enteredContact)) {
+      setContactError("Please enter a valid 10-digit mobile number.");
+      return;
     }
   }
 
@@ -346,10 +355,18 @@ const handleSave = async () => {
     const payload = isAdding
       ? {
           action: "add",
-          row: editRow,
+          sessionToken,
+          row: Object.fromEntries(
+            Object.entries(editRow).filter(
+              ([key]) =>
+                !isHiddenAddField(key) &&
+                key.trim().toLowerCase() !== "addedby"
+            )
+          ),
         }
       : {
           action: "update",
+          sessionToken,
           index: editingIndex,
           row: editRow,
         };
@@ -359,21 +376,14 @@ const handleSave = async () => {
       payload
     );
 
-    if (result?.success === false) {
+    if (!result?.success) {
       throw new Error(
-        result.message || "The server could not save the row."
+        result?.message || "The server could not save the contact."
       );
     }
 
-    if (isAdding) {
-      setRows((previous) => [...previous, { ...editRow }]);
-    } else {
-      setRows((previous) =>
-        previous.map((row, index) =>
-          index === editingIndex ? { ...editRow } : row
-        )
-      );
-    }
+    // Always fetch the latest server data.
+    await refreshContacts();
 
     setEditingIndex(null);
     setEditRow({});
@@ -382,11 +392,12 @@ const handleSave = async () => {
     setDuplicateContact(false);
     setNameError("");
     setContactError("");
+
   } catch (err) {
     setError(
       err instanceof Error
         ? err.message
-        : "Unable to save the row. Please try again."
+        : "Unable to save the contact. Please try again."
     );
   } finally {
     setSaving(false);
@@ -408,10 +419,17 @@ const handleDelete = async (originalIndex: number) => {
   if (saving) return;
 
   const confirmed = window.confirm(
-    "Are you sure you want to delete this row?"
+    "Are you sure you want to remove this contact from My Contacts?"
   );
 
   if (!confirmed) return;
+
+  const contact = getRowContact(rows[originalIndex]);
+
+  if (!contact) {
+    setError("Contact number not found.");
+    return;
+  }
 
   setError("");
   setSaving(true);
@@ -421,35 +439,25 @@ const handleDelete = async (originalIndex: number) => {
       apiUrl,
       {
         action: "delete",
-        index: originalIndex,
+        sessionToken,
+        contact,
       }
     );
 
-    if (result?.success === false) {
+    if (!result?.success) {
       throw new Error(
-        result.message || "The server could not delete the row."
+        result?.message || "Unable to remove this contact."
       );
     }
 
-    setRows((previous) =>
-      previous.filter((_, index) => index !== originalIndex)
-    );
+    await refreshContacts();
 
-    if (editingIndex === originalIndex) {
-      setEditingIndex(null);
-      setEditRow({});
-      setShowAddPopup(false);
-    } else if (
-      editingIndex !== null &&
-      editingIndex > originalIndex
-    ) {
-      setEditingIndex(editingIndex - 1);
-    }
+    setError("");
   } catch (err) {
     setError(
       err instanceof Error
         ? err.message
-        : "Unable to delete the row."
+        : "Unable to remove the contact. Please try again."
     );
   } finally {
     setSaving(false);

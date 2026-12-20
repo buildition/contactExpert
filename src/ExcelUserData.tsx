@@ -902,7 +902,18 @@ return (
       show={showAddPopup}
       isAdding={isAdding}
       saving={saving}
-      headers={headers}
+      headers={headers.filter((header) => {
+        const normalized = header
+          .trim()
+          .toLowerCase()
+          .replace(/[\s_-]/g, "");
+
+        return ![
+          "contactrequestownerid",
+          "contactdisplay",
+          "contactrequeststatus",
+        ].includes(normalized);
+      })}
       editRow={editRow}
       professionGroups={professionGroups}
       error={error}
