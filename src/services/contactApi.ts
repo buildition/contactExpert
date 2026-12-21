@@ -29,6 +29,9 @@ export type PendingContactRequest = {
   requestId: string;
   requesterName: string;
   requesterProfession: string;
+  requesterContact: string;
+  requesterAddress: string;
+  requesterDescription: string;
   status: "Pending";
   createdAt: string;
 };
@@ -37,6 +40,23 @@ export type PendingContactRequestsResponse = {
   success: boolean;
   message?: string;
   requests: PendingContactRequest[];
+};
+
+export type AcceptedContactRequest = {
+  requestId: string;
+  requesterName: string;
+  requesterProfession: string;
+  requesterContact: string;
+  requesterAddress: string;
+  requesterDescription: string;
+  status: "Accepted";
+  createdAt: string;
+};
+
+export type AcceptedContactRequestsResponse = {
+  success: boolean;
+  message?: string;
+  requests: AcceptedContactRequest[];
 };
 
 /**
@@ -159,6 +179,34 @@ export async function getPendingContactRequests(
 
   return Array.isArray(result.requests) ? result.requests : [];
 }
+
+export const getAcceptedContactRequests = async (
+  apiUrl: string,
+  sessionToken: string
+): Promise<AcceptedContactRequest[]> => {
+  const response = await fetch(apiUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8",
+    },
+    body: JSON.stringify({
+      action: "getAcceptedContactRequests",
+      sessionToken,
+    }),
+  });
+
+  const result: AcceptedContactRequestsResponse =
+    await response.json();
+
+  if (!result.success) {
+    throw new Error(
+      result.message || "Unable to load accepted contacts."
+    );
+  }
+
+  return result.requests || [];
+};
+
 
 /**
  * Accept or reject contact number request.

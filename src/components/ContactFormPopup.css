@@ -1,0 +1,15 @@
+.add-contact-popup {
+  overflow: visible;
+}
+
+.popup-form {
+  overflow: visible;
+}
+
+.popup-field {
+  position: relative;
+}
+
+.popup-overlay {
+  overflow-y: auto;
+}

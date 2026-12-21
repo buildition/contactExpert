@@ -602,3 +602,46 @@
   outline: 2px solid #32385d;
   outline-offset: 3px;
 }
+.accepted-contacts-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px;
+  margin-top: 24px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  max-width: 1050px;
+  margin: 22px  auto 22px;
+}
+
+.accepted-contacts-section h3 {
+  margin: 0 0 7px;
+  color: #32385d;
+}
+
+.accepted-contacts-section p {
+  margin: 0;
+  color: #666;
+}
+
+.accepted-contacts-btn {
+  padding: 11px 18px;
+  background: #32385d;
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.accepted-contacts-btn:hover {
+  background: #252a49;
+}
+
+@media (max-width: 600px) {
+  .accepted-contacts-section {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

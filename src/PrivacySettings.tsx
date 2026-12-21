@@ -15,6 +15,8 @@ type PrivacySettingsProps = {
   isContactVisible: boolean;
   onVisibilityChange: (visible: boolean) => void;
   privacyLoading: boolean;
+  pendingRequestCount: number;
+  onNotificationClick: () => void;
 };
 
 function PrivacySettings({
@@ -25,6 +27,8 @@ function PrivacySettings({
   isContactVisible,
   onVisibilityChange,
   privacyLoading,
+  pendingRequestCount,
+  onNotificationClick,
 }: PrivacySettingsProps) {
   const profession =
     user.profession?.replace(/_/g, " ") || "Member";
@@ -36,6 +40,8 @@ function PrivacySettings({
         onLogout={onLogout}
         onProfileClick={onProfileClick}
         profileLabel="My Profile"
+        pendingRequestCount={pendingRequestCount}
+        onNotificationClick={onNotificationClick}
       />
 
       <main className="profile-page">

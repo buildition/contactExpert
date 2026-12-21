@@ -1,0 +1,146 @@
+
+.accepted-requests-page {
+  max-width: 1100px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+.accepted-requests-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.accepted-requests-heading h1 {
+  color: #32385d;
+  margin: 15px 0 6px;
+}
+
+.accepted-requests-heading p {
+  color: #777;
+  margin: 0;
+}
+
+.accepted-back-btn {
+  border: none;
+  background: transparent;
+  color: #32385d;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0;
+}
+
+.accepted-count {
+  background: #e8f5ec;
+  color: #237a42;
+  padding: 9px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.accepted-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.accepted-contact-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.accepted-contact-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #eee;
+}
+
+.accepted-avatar {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #32385d;
+  color: white;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.accepted-contact-header h3 {
+  margin: 0 0 5px;
+  color: #32385d;
+}
+
+.accepted-contact-header p {
+  margin: 0;
+  color: #777;
+  font-size: 13px;
+}
+
+.accepted-contact-details {
+  display: grid;
+  gap: 14px;
+  padding: 18px 0;
+}
+
+.accepted-contact-details label {
+  display: block;
+  color: #777;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.accepted-contact-details p {
+  color: #333;
+  font-size: 14px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.accepted-status {
+  color: #237a42;
+  background: #e8f5ec;
+  padding: 10px;
+  border-radius: 7px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.accepted-empty-state {
+  text-align: center;
+  padding: 45px 20px;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 12px;
+}
+
+.accepted-empty-state h3 {
+  color: #32385d;
+}
+
+.accepted-empty-state p,
+.accepted-message {
+  color: #777;
+}
+
+.accepted-error {
+  color: #c62828;
+}
+
+@media (max-width: 600px) {
+  .accepted-requests-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -61,6 +61,11 @@ function ContactCard({
   isRequestingContact,
   disabled,
 }: ContactCardProps) {
+
+  const displayedContact = String(getDisplayContact(row) || "");
+
+  const isPrivateContact = /[*x]/i.test(displayedContact);
+
   return (
     <details className="contact-card">
 
@@ -87,9 +92,11 @@ function ContactCard({
                     role="button"
                     tabIndex={0}
                     title="View people who added this expert"
-                    onClick={(event) =>
-                      onExpertBadgeClick(row, event)
-                    }
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      onExpertBadgeClick(row, event);
+                    }}
                     onKeyDown={(event) => {
                       if (
                         event.key === "Enter" ||
@@ -253,18 +260,22 @@ function ContactCard({
           {filterType === "all" && !isAddedByCurrentUser && (
             <>
               {!isInExpertList ? (
-                <button
-                  type="button"
-                  className="action-btn expert-btn"
-                  onClick={() => onAddToExpertList(row)}
-                >
-                  Add to Expert List
-                </button>
+                !isPrivateContact && (
+                  <button
+                    type="button"
+                    className="action-btn expert-btn"
+                    onClick={() => onAddToExpertList(row)}
+                    disabled={disabled}
+                  >
+                    Add to Expert List
+                  </button>
+                )
               ) : (
                 <button
                   type="button"
                   className="action-btn delete-btn"
                   onClick={() => onRemoveFromExpertList(row)}
+                  disabled={disabled}
                 >
                   Remove from Expert List
                 </button>

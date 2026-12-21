@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import contactLinkLogo from "./assets/images/Contact_Link_Logo.png";
 import "./DashboardHeader.css";
+import { useNavigate } from "react-router-dom";
 
 type DashboardHeaderProps = {
   user: {
@@ -25,6 +26,12 @@ function DashboardHeader({
   onNotificationClick,
 }: DashboardHeaderProps) {
   const profileDropdownRef = useRef<HTMLDetailsElement>(null);
+
+  const navigate = useNavigate();
+
+  const handleLogoClick = () => {
+    navigate("/dashboard");
+  };
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -62,6 +69,8 @@ function DashboardHeader({
         <img
           src={contactLinkLogo}
           alt="Contact Link"
+          onClick={handleLogoClick}
+          style={{ cursor: "pointer" }}
           className="brand-logo dashboard-logo"
         />
       </div>

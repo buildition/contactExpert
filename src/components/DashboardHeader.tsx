@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import contactLinkLogo from "./assets/images/Contact_Link_Logo.png";
 
+
 type DashboardHeaderProps = {
   user: {
     name: string;
@@ -27,6 +28,10 @@ function DashboardHeader({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
+  const handleLogoClick = () => {
+    navigate("/dashboard");
+  };
+
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
       if (
@@ -47,11 +52,13 @@ function DashboardHeader({
   return (
     <header className="dashboard-header">
       <div className="dashboard-header-left">
-        <img
-          src={contactLinkLogo}
-          alt="Contact Link"
-          className="dashboard-logo"
-        />
+      <img
+        src={contactLinkLogo}
+        alt="Contact Link"
+        className="dashboard-logo"
+        onClick={handleLogoClick}
+        style={{ cursor: "pointer" }}
+      />
       </div>
 
       <div className="dashboard-header-right">

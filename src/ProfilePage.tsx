@@ -14,6 +14,9 @@ type ProfilePageProps = {
   onBack: () => void;
   onEdit: () => void;
   onLogout: () => void;
+  onAcceptedContactsClick: () => void;
+  pendingRequestCount: number;
+  onNotificationClick: () => void;
 
   showEditProfile: boolean;
   editProfile: {
@@ -54,6 +57,7 @@ function ProfilePage({
   onLogout,
   onDeleteAccount,
   onPrivacyClick,
+  onAcceptedContactsClick,
   showEditProfile,
   editProfile,
   professionGroups,
@@ -65,6 +69,8 @@ function ProfilePage({
   setEditProfile,
   handleSaveProfile,
   onCancelEdit,
+  pendingRequestCount,
+  onNotificationClick,
 }: ProfilePageProps) {
   const [showDeletePopup, setShowDeletePopup] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -99,12 +105,14 @@ const handleConfirmDelete = async () => {
     <div className="contacts-dashboard profile-dashboard">
 
       {/* Dashboard Header */}
-<DashboardHeader
-  user={user}
-  onLogout={onLogout}
-  profileLabel="My Profile"
-  onPrivacyClick={onPrivacyClick}
-/>
+      <DashboardHeader
+        user={user}
+        onLogout={onLogout}
+        onProfileClick={onBack}
+        onPrivacyClick={onPrivacyClick}
+        pendingRequestCount={pendingRequestCount}
+        onNotificationClick={onNotificationClick}
+      />
 
 
 
@@ -208,6 +216,23 @@ const handleConfirmDelete = async () => {
             <span>✦</span>
             Keep your profile information up to date.
           </div>
+        </section>
+        {/* Accepted Contact List */}
+        <section className="accepted-contacts-section">
+          <div>
+            <h3>Accepted Contact List</h3>
+            <p>
+              View people whose contact requests you have accepted.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="accepted-contacts-btn"
+            onClick={onAcceptedContactsClick}
+          >
+            View Accepted Contacts →
+          </button>
         </section>
         {/* Delete Account Section */}
         <section className="delete-account-section">

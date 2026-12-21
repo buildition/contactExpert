@@ -1,6 +1,7 @@
 
 import { useEffect, useRef } from "react";
 import Select from "react-select";
+import "./ContactFormPopup.css";
 
 type RowData = Record<
   string,
@@ -58,29 +59,30 @@ function ContactFormPopup({
   onError,
   isFormValid,
 }: ContactFormPopupProps) {
-  const locationRef = useRef<HTMLDivElement>(null);
+    const locationRef = useRef<HTMLDivElement>(null);
 
-  // Keep the latest callbacks available without restarting autocomplete
-  // every time a form field changes.
-  const onChangeRef = useRef(onChange);
-  const onErrorRef = useRef(onError);
+    const onChangeRef = useRef(onChange);
+    const onErrorRef = useRef(onError);
+    const headersRef = useRef(headers);
 
-  useEffect(() => {
-    onChangeRef.current = onChange;
-    onErrorRef.current = onError;
-  }, [onChange, onError]);
+    useEffect(() => {
+      onChangeRef.current = onChange;
+      onErrorRef.current = onError;
+      headersRef.current = headers;
+    }, [onChange, onError, headers]);
 
-  // Google Places autocomplete for Service Location
-  useEffect(() => {
-    if (!show || !locationRef.current) return;
 
-    let autocomplete:
-      | google.maps.places.PlaceAutocompleteElement
-      | null = null;
+useEffect(() => {
+  if (!show) return;
 
-    let cancelled = false;
+  let autocomplete:
+    | google.maps.places.PlaceAutocompleteElement
+    | null = null;
 
-    const initializeAutocomplete = async () => {
+  let cancelled = false;
+
+  const initializeAutocomplete = async () => {
+    try {
       const { PlaceAutocompleteElement } =
         (await google.maps.importLibrary(
           "places"
@@ -107,18 +109,22 @@ function ContactFormPopup({
               fields: ["formattedAddress", "location"],
             });
 
-            if (place.formattedAddress) {
-              const addressHeader = headers.find((header) => {
-                const normalized = header
-                  .trim()
-                  .toLowerCase()
-                  .replace(/\s+/g, "");
+            if (cancelled) return;
 
-                return (
-                  normalized === "address" ||
-                  normalized === "servicelocation"
-                );
-              });
+            if (place.formattedAddress) {
+              const addressHeader = headersRef.current.find(
+                (header) => {
+                  const normalized = header
+                    .trim()
+                    .toLowerCase()
+                    .replace(/\s+/g, "");
+
+                  return (
+                    normalized === "address" ||
+                    normalized === "servicelocation"
+                  );
+                }
+              );
 
               if (addressHeader) {
                 onChangeRef.current(
@@ -129,6 +135,7 @@ function ContactFormPopup({
             }
           } catch (error) {
             console.error("Place selection error:", error);
+
             onErrorRef.current(
               "Unable to fetch the selected location."
             );
@@ -136,21 +143,31 @@ function ContactFormPopup({
         }
       );
 
-      locationRef.current.replaceChildren(autocomplete);
-    };
+      if (!cancelled && locationRef.current) {
+        locationRef.current.replaceChildren(autocomplete);
+      }
+    } catch (error) {
+      if (!cancelled) {
+        console.error(
+          "Google Maps initialization error:",
+          error
+        );
 
-    initializeAutocomplete().catch((error) => {
-      console.error("Google Maps initialization error:", error);
-      onErrorRef.current(
-        "Unable to load Google Maps. Please try again."
-      );
-    });
+        onErrorRef.current(
+          "Unable to load Google Maps. Please try again."
+        );
+      }
+    }
+  };
 
-    return () => {
-      cancelled = true;
-      autocomplete?.remove();
-    };
-  }, [show, headers]);
+  initializeAutocomplete();
+
+  return () => {
+    cancelled = true;
+    autocomplete?.remove();
+  };
+}, [show]);
+
 
   if (!show) return null;
 

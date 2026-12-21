@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback  } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import "./App.css";
 import ProfilePage from "./ProfilePage";
@@ -15,9 +15,13 @@ import { useGooglePlaces } from "./hooks/useGooglePlaces";
 import {
   sendContactRequest,
   getPendingContactRequests,
+  getAcceptedContactRequests,
   type PendingContactRequest,
+  type AcceptedContactRequest,
 } from "./services/contactApi";
 import PendingContactRequests from "./components/PendingContactRequests";
+import AcceptedContactRequests from "./components/AcceptedContactRequests";
+import ExpertPeoplePopup from "./components/ExpertPeoplePopup";
 
 
 type ExcelDataProps = {
@@ -114,6 +118,13 @@ const {
   handleExpertBadgeClick,
   addToExpertList,
   removeFromExpertList,
+
+  // Expert popup state
+  showExpertPopup,
+  setShowExpertPopup,
+  selectedExpertName,
+  expertPeople,
+  expertPeopleLoading,
 } = useExpertList({
   apiUrl: API_URL,
   userContact,
@@ -126,6 +137,38 @@ const [pendingRequests, setPendingRequests] = useState<
   PendingContactRequest[]
 >([]);
 
+const [acceptedRequests, setAcceptedRequests] = useState<
+  AcceptedContactRequest[]
+>([]);
+
+const [acceptedLoading, setAcceptedLoading] = useState(false);
+const [acceptedError, setAcceptedError] = useState("");
+
+const loadAcceptedRequests = useCallback(async () => {
+  if (!user.sessionToken) return;
+
+  try {
+    setAcceptedLoading(true);
+    setAcceptedError("");
+
+    const requests = await getAcceptedContactRequests(
+      API_URL,
+      user.sessionToken
+    );
+
+    setAcceptedRequests(requests);
+  } catch (error) {
+    console.error("Unable to load accepted contacts:", error);
+
+    setAcceptedError(
+      error instanceof Error
+        ? error.message
+        : "Unable to load accepted contacts."
+    );
+  } finally {
+    setAcceptedLoading(false);
+  }
+}, [user.sessionToken]);
 
 const loadPendingRequests = async () => {
   if (!user.sessionToken) return;
@@ -188,7 +231,11 @@ useEffect(() => {
   };
 }, [user.sessionToken]);
 
-
+useEffect(() => {
+  if (location.pathname === "/accepted-contacts") {
+    loadAcceptedRequests();
+  }
+}, [location.pathname, loadAcceptedRequests]);
 
 
 type ProfessionGroup = {
@@ -690,7 +737,32 @@ if (location.pathname === "/privacy") {
       isContactVisible={isContactVisible}
       onVisibilityChange={handleVisibilityChange}
       privacyLoading={privacyLoading}
+      pendingRequestCount={pendingRequests.length}
+      onNotificationClick={() => navigate("/pending-requests")}
     />
+  );
+}
+
+// ACCEPTED CONTACTS PAGE
+if (location.pathname === "/accepted-contacts") {
+  return (
+    <div className="contacts-dashboard">
+      <DashboardHeader
+        user={user}
+        onLogout={onLogout}
+        onProfileClick={() => navigate("/profile")}
+        onPrivacyClick={() => navigate("/privacy")}
+        pendingRequestCount={pendingRequests.length}
+        onNotificationClick={() => navigate("/pending-requests")}
+      />
+
+      <AcceptedContactRequests
+        requests={acceptedRequests}
+        loading={acceptedLoading}
+        error={acceptedError}
+        onBack={() => navigate("/profile")}
+      />
+    </div>
   );
 }
 
@@ -709,6 +781,13 @@ if (location.pathname === "/profile") {
       onLogout={onLogout}
       onDeleteAccount={handleDeleteAccount}
       onPrivacyClick={() => navigate("/privacy")}
+      pendingRequestCount={pendingRequests.length}
+      onNotificationClick={() => navigate("/pending-requests")}
+
+      onAcceptedContactsClick={() => {
+        navigate("/accepted-contacts");
+      }}
+
       onEdit={() => {
         setEditProfile({
           name: user.name || "",
@@ -723,6 +802,7 @@ if (location.pathname === "/profile") {
         setProfileError("");
         setShowEditProfile(true);
       }}
+
       showEditProfile={showEditProfile}
       editProfile={editProfile}
       professionGroups={professionGroups}
@@ -928,6 +1008,15 @@ return (
       onCancel={handleCancel}
       onError={setError}
       isFormValid={isFormValid}
+/>
+
+{/* Expert People Popup */}
+<ExpertPeoplePopup
+  show={showExpertPopup}
+  expertName={selectedExpertName}
+  people={expertPeople}
+  loading={expertPeopleLoading}
+  onClose={() => setShowExpertPopup(false)}
 />
 
   </div>
