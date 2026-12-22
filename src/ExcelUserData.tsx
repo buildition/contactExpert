@@ -22,6 +22,7 @@ import {
 import PendingContactRequests from "./components/PendingContactRequests";
 import AcceptedContactRequests from "./components/AcceptedContactRequests";
 import ExpertPeoplePopup from "./components/ExpertPeoplePopup";
+import { removeAcceptedContact } from "./services/contactApi";
 
 
 type ExcelDataProps = {
@@ -169,6 +170,30 @@ const loadAcceptedRequests = useCallback(async () => {
     setAcceptedLoading(false);
   }
 }, [user.sessionToken]);
+
+const handleRemoveAcceptedContact = async (requestId: string) => {
+  try {
+    const result = await removeAcceptedContact(
+      API_URL,
+      user.sessionToken,
+      requestId
+    );
+
+    alert(result.message || "Contact access removed successfully.");
+
+    // Reload accepted contacts and dashboard contact visibility.
+    await Promise.all([
+      loadAcceptedRequests(),
+      refreshContacts(),
+    ]);
+  } catch (error) {
+    alert(
+      error instanceof Error
+        ? error.message
+        : "Unable to remove contact."
+    );
+  }
+};
 
 const loadPendingRequests = async () => {
   if (!user.sessionToken) return;
@@ -764,6 +789,7 @@ if (location.pathname === "/accepted-contacts") {
         loading={acceptedLoading}
         error={acceptedError}
         onBack={() => navigate("/profile")}
+        onRemoveContact={handleRemoveAcceptedContact}
       />
     </div>
   );

@@ -327,7 +327,8 @@ function ContactCard({
             if (
               requestStatus === "None" ||
               requestStatus === "NotRequested" ||
-              requestStatus === "Rejected"
+              requestStatus === "Rejected" ||
+              requestStatus === "Revoked"
             ) {
               return (
                 <button

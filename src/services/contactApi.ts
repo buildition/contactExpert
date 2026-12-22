@@ -207,6 +207,34 @@ export const getAcceptedContactRequests = async (
   return result.requests || [];
 };
 
+/**
+ * Remove an accepted contact.
+ * The contact owner (Person A) revokes Person B's access.
+ */
+export async function removeAcceptedContact(
+  apiUrl: string,
+  sessionToken: string,
+  requestId: string
+): Promise<ApiResponse> {
+  if (!sessionToken || !requestId) {
+    throw new Error("Missing session or request information.");
+  }
+
+  const result = await postContactApi<ApiResponse>(apiUrl, {
+    action: "removeAcceptedContact",
+    sessionToken,
+    requestId,
+  });
+
+  if (!result.success) {
+    throw new Error(
+      result.message || "Unable to remove accepted contact."
+    );
+  }
+
+  return result;
+}
+
 
 /**
  * Accept or reject contact number request.

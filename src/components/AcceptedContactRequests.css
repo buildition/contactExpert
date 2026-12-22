@@ -144,3 +144,20 @@
     flex-direction: column;
   }
 }
+.remove-contact-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 1px solid #dc3545;
+  border-radius: 8px;
+  background: #fff;
+  color: #dc3545;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.remove-contact-btn:hover {
+  background: #dc3545;
+  color: #fff;
+}

@@ -7,6 +7,7 @@ type AcceptedContactRequestsProps = {
   loading: boolean;
   error: string;
   onBack: () => void;
+  onRemoveContact: (requestId: string) => void;
 };
 
 function AcceptedContactRequests({
@@ -14,7 +15,11 @@ function AcceptedContactRequests({
   loading,
   error,
   onBack,
+  onRemoveContact,
 }: AcceptedContactRequestsProps) {
+
+
+
   return (
     <main className="accepted-requests-page">
       <div className="accepted-requests-heading">
@@ -91,6 +96,22 @@ function AcceptedContactRequests({
               <div className="accepted-status">
                 ✓ Contact Accepted
               </div>
+
+              <button
+                type="button"
+                className="remove-contact-btn"
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      `Are you sure you want to remove ${request.requesterName} from accepted contacts?`
+                    )
+                  ) {
+                    onRemoveContact(request.requestId);
+                  }
+                }}
+              >
+                Remove Contact
+              </button>
             </article>
           ))}
         </div>
