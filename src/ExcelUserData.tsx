@@ -23,6 +23,7 @@ import PendingContactRequests from "./components/PendingContactRequests";
 import AcceptedContactRequests from "./components/AcceptedContactRequests";
 import ExpertPeoplePopup from "./components/ExpertPeoplePopup";
 import { removeAcceptedContact } from "./services/contactApi";
+import contactLinkLogo from "./assets/images/Contact_Link_Logo.png";
 
 
 type ExcelDataProps = {
@@ -851,7 +852,23 @@ if (location.pathname === "/profile") {
 }
 
 
-if (loading) return <p>Loading spreadsheet data...</p>;
+if (loading) {
+  return (
+    <div className="fullscreen-loader" role="status">
+      <div className="loader-content">
+        <img
+          src={contactLinkLogo}
+          alt="ContactExpert"
+          className="loader-logo"
+        />
+
+        <div className="loader-spinner"></div>
+
+        <p>Loading Please Wait...</p>
+      </div>
+    </div>
+  );
+}
 
 
 // PENDING CONTACT REQUESTS PAGE
