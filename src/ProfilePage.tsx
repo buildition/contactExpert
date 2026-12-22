@@ -112,6 +112,7 @@ const handleConfirmDelete = async () => {
         onPrivacyClick={onPrivacyClick}
         pendingRequestCount={pendingRequestCount}
         onNotificationClick={onNotificationClick}
+        onAcceptedContactsClick={onAcceptedContactsClick}
       />
 
 
@@ -217,23 +218,7 @@ const handleConfirmDelete = async () => {
             Keep your profile information up to date.
           </div>
         </section>
-        {/* Accepted Contact List */}
-        <section className="accepted-contacts-section">
-          <div>
-            <h3>Accepted Contact List</h3>
-            <p>
-              View people whose contact requests you have accepted.
-            </p>
-          </div>
 
-          <button
-            type="button"
-            className="accepted-contacts-btn"
-            onClick={onAcceptedContactsClick}
-          >
-            View Accepted Contacts →
-          </button>
-        </section>
         {/* Delete Account Section */}
         <section className="delete-account-section">
         <div>

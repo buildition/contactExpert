@@ -14,6 +14,7 @@ type DashboardHeaderProps = {
   profileLabel?: string;
   pendingRequestCount?: number;
   onNotificationClick?: () => void;
+  onAcceptedContactsClick?: () => void; // Add this
 };
 
 function DashboardHeader({
@@ -24,6 +25,7 @@ function DashboardHeader({
   profileLabel = "My Profile",
   pendingRequestCount = 0,
   onNotificationClick,
+  onAcceptedContactsClick,
 }: DashboardHeaderProps) {
   const profileDropdownRef = useRef<HTMLDetailsElement>(null);
 
@@ -151,6 +153,19 @@ function DashboardHeader({
               }}
             >
               <span>Privacy Setting</span>
+              <span className="profile-menu-arrow">›</span>
+            </button>
+            <button
+              type="button"
+              className="profile-menu-item"
+              onClick={() => {
+                closeDropdown();
+                onAcceptedContactsClick
+                  ? onAcceptedContactsClick()
+                  : navigate("/accepted-contacts");
+              }}
+            >
+              <span>View Accepted Contacts</span>
               <span className="profile-menu-arrow">›</span>
             </button>
           </div>

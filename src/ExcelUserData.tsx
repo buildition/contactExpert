@@ -739,6 +739,8 @@ if (location.pathname === "/privacy") {
       privacyLoading={privacyLoading}
       pendingRequestCount={pendingRequests.length}
       onNotificationClick={() => navigate("/pending-requests")}
+      onPrivacyClick={() => navigate("/privacy")}
+      onAcceptedContactsClick={() => navigate("/accepted-contacts")}
     />
   );
 }
@@ -754,6 +756,7 @@ if (location.pathname === "/accepted-contacts") {
         onPrivacyClick={() => navigate("/privacy")}
         pendingRequestCount={pendingRequests.length}
         onNotificationClick={() => navigate("/pending-requests")}
+        onAcceptedContactsClick={() => navigate("/accepted-contacts")}
       />
 
       <AcceptedContactRequests
@@ -784,9 +787,7 @@ if (location.pathname === "/profile") {
       pendingRequestCount={pendingRequests.length}
       onNotificationClick={() => navigate("/pending-requests")}
 
-      onAcceptedContactsClick={() => {
-        navigate("/accepted-contacts");
-      }}
+      onAcceptedContactsClick={() => navigate("/accepted-contacts")}
 
       onEdit={() => {
         setEditProfile({
@@ -870,6 +871,7 @@ return (
     navigate("/pending-requests");
     loadPendingRequests();
   }}
+  onAcceptedContactsClick={() => navigate("/accepted-contacts")}
 />
 
 

@@ -17,6 +17,8 @@ type PrivacySettingsProps = {
   privacyLoading: boolean;
   pendingRequestCount: number;
   onNotificationClick: () => void;
+  onPrivacyClick: () => void;
+  onAcceptedContactsClick: () => void;
 };
 
 function PrivacySettings({
@@ -29,6 +31,8 @@ function PrivacySettings({
   privacyLoading,
   pendingRequestCount,
   onNotificationClick,
+  onPrivacyClick,
+  onAcceptedContactsClick,
 }: PrivacySettingsProps) {
   const profession =
     user.profession?.replace(/_/g, " ") || "Member";
@@ -39,9 +43,10 @@ function PrivacySettings({
         user={user}
         onLogout={onLogout}
         onProfileClick={onProfileClick}
-        profileLabel="My Profile"
+        onPrivacyClick={onPrivacyClick}
         pendingRequestCount={pendingRequestCount}
         onNotificationClick={onNotificationClick}
+        onAcceptedContactsClick={onAcceptedContactsClick}
       />
 
       <main className="profile-page">
