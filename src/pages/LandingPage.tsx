@@ -1,8 +1,9 @@
 
 import { useState } from "react";
 import "./LandingPage.css";
-import contactLinkLogo from "./assets/images/Contact_Link_Logo.png";
-import contactLinkWhiteLogo from "./assets/images/ContactExpert_White_Logo.png";
+import contactLinkLogo from "../assets/images/Contact_Link_Logo.png";
+import contactLinkWhiteLogo from "../assets/images/ContactExpert_White_Logo.png";
+import InstallAppButton from "./InstallAppButton";
 
 const popularServices = [
   { name: "Plumber", icon: "🚰" },
@@ -105,6 +106,9 @@ function LandingPage({
           >
             Sign Up
           </button>
+        </div>
+        <div className="hero-actions">
+          <InstallAppButton />
         </div>
       </header>
 
