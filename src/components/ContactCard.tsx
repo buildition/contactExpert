@@ -1,5 +1,6 @@
-
 import type { MouseEvent } from "react";
+import './ContactCard.css'
+import { Phone } from "lucide-react";
 
 type RowData = Record<string, string | number | boolean | null | undefined>;
 
@@ -65,6 +66,15 @@ function ContactCard({
   const displayedContact = String(getDisplayContact(row) || "");
 
   const isPrivateContact = /[*x]/i.test(displayedContact);
+
+  const phoneNumber = displayedContact.replace(/[^\d]/g, "");
+
+  const canShowContactActions =
+    !isPrivateContact &&
+    (phoneNumber.length === 10 || phoneNumber.length === 12);
+
+  const whatsappNumber =
+    phoneNumber.length === 10 ? `91${phoneNumber}` : phoneNumber;
 
   return (
     <details className="contact-card">
@@ -216,19 +226,53 @@ function ContactCard({
                   {header
                     .trim()
                     .toLowerCase()
-                    .replace(/[\s_-]/g, "") === "addedby"
-                    ? String(row[header] ?? "").replace(
-                        /\s*\(\d{10}\)/g,
-                        ""
-                      )
-                    : isContactHeader(header)
-                      ? getDisplayContact(row)
-                      : String(row[header] ?? "") || "Not provided"}
+                    .replace(/[\s\_-]/g, "") === "addedby" ? (
+                    String(row[header] ?? "")
+                  ) : isContactHeader(header) ? (
+                    <span className="contact-number-row">
+                      <span>{displayedContact}</span>
+
+                      {canShowContactActions && (
+                        <span className="contact-action-icons">
+                          <a
+                            href={`tel:${phoneNumber}`}
+                            title="Call"
+                            className="call-icon"
+                            aria-label="Call contact"
+                          >
+                            <Phone size={17} />
+                          </a>
+
+                          <a
+                            href={`https://wa.me/${whatsappNumber}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="WhatsApp"
+                            className="whatsapp-icon"
+                            aria-label="Message on WhatsApp"
+                          >
+                            <svg
+                              viewBox="0 0 32 32"
+                              width="20"
+                              height="20"
+                              fill="currentColor"
+                              aria-hidden="true"
+                            >
+                              <path d="M16.04 3C8.88 3 3.06 8.8 3.06 15.94c0 2.28.6 4.5 1.73 6.46L3 29l6.78-1.77a13 13 0 0 0 6.25 1.6h.01c7.16 0 12.98-5.8 12.98-12.94A12.9 12.9 0 0 0 16.04 3zm0 23.65h-.01c-1.9 0-3.76-.51-5.38-1.49l-.39-.23-4.02 1.05 1.07-3.91-.25-.4a10.68 10.68 0 0 1-1.64-5.73c0-5.88 4.8-10.66 10.7-10.66 2.86 0 5.55 1.11 7.57 3.13a10.6 10.6 0 0 1 3.13 7.55c0 5.89-4.8 10.69-10.78 10.69zm5.87-8.01c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.51-.16-.73.16-.21.32-.84 1.05-1.03 1.27-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.58-1.59-.95-.84-1.59-1.87-1.78-2.19-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.56-.08-.16-.73-1.75-1-2.39-.26-.62-.53-.54-.73-.55h-.62c-.21 0-.56.08-.86.4-.3.32-1.13 1.11-1.13 2.7s1.16 3.13 1.32 3.35c.16.21 2.28 3.48 5.52 4.88.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.54.27-.75.27-1.4.19-1.54-.08-.14-.3-.22-.62-.38z" />
+                            </svg>
+                          </a>
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    String(row[header] ?? "") || "Not provided"
+                  )}
                 </span>
               </div>
             ))}
 
         </div>
+
 
         {/* Contact actions */}
         <div className="contact-card-actions">
