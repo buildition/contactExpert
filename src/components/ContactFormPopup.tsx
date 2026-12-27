@@ -162,6 +162,9 @@ useEffect(() => {
   };
 }, [show]);
 
+const professionOptions = professionGroups.flatMap(
+  (group) => group.options
+);
 
   if (!show) return null;
 
@@ -243,25 +246,55 @@ useEffect(() => {
                 </label>
 
                 {header.trim().toLowerCase() === "profession" ? (
-                  <Select
-                    inputId="profession"
-                    name="profession"
-                    options={professionGroups}
-                    value={
-                      professionGroups
-                        .flatMap((group) => group.options)
-                        .find(
+                  <>
+                    <Select
+                      inputId="profession"
+                      name="profession"
+                      options={professionGroups}
+                      value={
+                        professionOptions.find(
                           (option) =>
                             option.value === String(editRow[header] ?? "")
-                        ) ?? null
-                    }
-                    onChange={(selectedOption) => {
-                      onChange(header, selectedOption?.value ?? "");
-                    }}
-                    placeholder="Search or select profession..."
-                    isSearchable
-                    isClearable
-                  />
+                        ) ??
+                        {
+                          value: "Other (Please Specify)",
+                          label: "Other (Please Specify)",
+                        }
+                      }
+                      onChange={(selectedOption) => {
+                        onChange(
+                          header,
+                          selectedOption?.value ?? ""
+                        );
+                      }}
+                      placeholder="Search or select profession..."
+                      isSearchable
+                      isClearable
+                    />
+
+                    {(String(editRow[header] ?? "") === "Other (Please Specify)" ||
+                      !professionOptions.some(
+                        (option) =>
+                          option.value === String(editRow[header] ?? "")
+                      ) && String(editRow[header] ?? "") !== "") && (
+                      <input
+                        type="text"
+                        placeholder="Add your profession"
+                        value={
+                          String(editRow[header] ?? "") === "Other (Please Specify)"
+                            ? ""
+                            : String(editRow[header] ?? "")
+                        }
+                        onChange={(event) =>
+                          onChange(
+                            header,
+                            event.target.value || "Other (Please Specify)"
+                          )
+                        }
+                        required
+                      />
+                    )}
+                  </>
                 ) : header.trim().toLowerCase() === "description" ? (
                   <>
                     <textarea
