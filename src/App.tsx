@@ -4,10 +4,11 @@ import { useState, useEffect, useRef } from "react";
 import "./ExcelUserData.css";
 import ExcelData from "./ExcelUserData";
 import { setOptions } from "@googlemaps/js-api-loader";
-import contactLinkLogo from "./assets/images/Contact_Link_Logo.png";
+import contactExpertLogo from "./assets/images/ContactExpert_Logo.png";
 import Select from "react-select";
 import LandingPage from "./pages/LandingPage";
 import { useNavigate, useLocation } from "react-router-dom";
+import { professions } from "./data/professions";
 
 type User = {
   name: string;
@@ -63,6 +64,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbx5D31vVEkjBSiZlyZl5A9Q
 
 const locationRef = useRef<HTMLDivElement>(null);
 const [isSignup, setIsSignup] = useState(true);
+const [customProfession, setCustomProfession] = useState("");
+const [isOtherProfession, setIsOtherProfession] = useState(false);
 
 const navigate = useNavigate();
 const location = useLocation();
@@ -126,7 +129,9 @@ const isSignupDisabled =
   !isValidName ||
   user.name.length > 50 ||
   !!nameError ||
-  !user.profession ||
+  !(isOtherProfession
+    ? customProfession.trim()
+     : user.profession) ||
   !/^[6-9]\d{9}$/.test(user.contact) ||
   user.password.length < 8 ||
   !user.address.trim() ||
@@ -432,6 +437,9 @@ if (contactExists || checkingContact) {
       body: JSON.stringify({
         action: "signup",
         ...user,
+        profession: isOtherProfession
+          ? customProfession.trim()
+          : user.profession,
       }),
     });
 
@@ -455,6 +463,8 @@ if (contactExists || checkingContact) {
       password: "",
       sessionToken: "",
     });
+    setCustomProfession("");
+    setIsOtherProfession(false);
   } catch {
     setMessage("Unable to connect to the server.");
   }
@@ -718,7 +728,7 @@ console.log({
   onSubmit={isSignup ? handleSignup : handleLogin}
 >
   <div className="auth-brand">
-    <img src={contactLinkLogo} alt="Contact Link" className="brand-logo auth-logo" />
+    <img src={contactExpertLogo} alt="Contact Link" className="brand-logo auth-logo" />
     {/* <p className="brand-tagline">Connect. Share. Grow.</p> */}
   </div>
   <h2>{isSignup ? "Create Account" : "Login"}</h2>
@@ -751,165 +761,53 @@ console.log({
   Profession<span>*</span>
 </label>
 
+
 <Select
   inputId="profession"
-  options={[
-    {
-      label: "Healthcare & Medicine",
-      options: [
-        { value: "doctor", label: "Doctor / Physician" },
-        { value: "nurse", label: "Nurse" },
-        { value: "pharmacist", label: "Pharmacist" },
-        { value: "dentist", label: "Dentist" },
-        { value: "surgeon", label: "Surgeon" },
-        { value: "psychologist", label: "Psychologist / Therapist" },
-        { value: "physiotherapist", label: "Physiotherapist" },
-        { value: "veterinarian", label: "Veterinarian" },
-        { value: "paramedic", label: "Paramedic / EMT" },
-        { value: "lab_technician", label: "Medical Lab Technician" },
-      ],
-    },
-    {
-      label: "Technology & IT",
-      options: [
-        { value: "software_engineer", label: "Software Engineer / Developer" },
-        { value: "data_scientist", label: "Data Scientist / Analyst" },
-        { value: "it_support", label: "IT Support Specialist" },
-        { value: "cybersecurity", label: "Cybersecurity Analyst" },
-        { value: "web_developer", label: "Web Developer" },
-        { value: "network_engineer", label: "Network Engineer" },
-        { value: "ui_ux_designer", label: "UI/UX Designer" },
-        { value: "product_manager", label: "Product Manager" },
-        { value: "ai_ml_engineer", label: "AI / Machine Learning Engineer" },
-      ],
-    },
-    {
-      label: "Engineering & Architecture",
-      options: [
-        { value: "civil_engineer", label: "Civil Engineer" },
-        { value: "mechanical_engineer", label: "Mechanical Engineer" },
-        { value: "electrical_engineer", label: "Electrical Engineer" },
-        { value: "chemical_engineer", label: "Chemical Engineer" },
-        { value: "architect", label: "Architect" },
-        { value: "surveyor", label: "Surveyor" },
-        { value: "industrial_designer", label: "Industrial Designer" },
-      ],
-    },
-    {
-      label: "Business, Finance & Management",
-      options: [
-        { value: "accountant", label: "Accountant" },
-        { value: "auditor", label: "Auditor" },
-        { value: "financial_analyst", label: "Financial Analyst" },
-        { value: "banker", label: "Banker" },
-        { value: "hr_manager", label: "Human Resources (HR) Manager" },
-        { value: "business_analyst", label: "Business Analyst" },
-        { value: "marketing_manager", label: "Marketing Manager" },
-        { value: "sales_executive", label: "Sales Executive" },
-        { value: "entrepreneur", label: "Entrepreneur / Business Owner" },
-        { value: "consultant", label: "Management Consultant" },
-      ],
-    },
-    {
-      label: "Education & Academia",
-      options: [
-        { value: "teacher", label: "School Teacher" },
-        { value: "professor", label: "University Professor / Lecturer" },
-        { value: "tutor", label: "Private Tutor" },
-        { value: "researcher", label: "Academic Researcher" },
-        { value: "librarian", label: "Librarian" },
-        { value: "principal", label: "School Principal / Administrator" },
-      ],
-    },
-    {
-      label: "Law & Public Policy",
-      options: [
-        { value: "lawyer", label: "Lawyer / Advocate" },
-        { value: "judge", label: "Judge / Magistrate" },
-        { value: "paralegal", label: "Paralegal" },
-        { value: "civil_servant", label: "Civil Servant / Government Officer" },
-        { value: "police_officer", label: "Police Officer" },
-        { value: "military", label: "Military / Armed Forces Personnel" },
-        { value: "firefighter", label: "Firefighter" },
-      ],
-    },
-    {
-      label: "Arts, Media & Entertainment",
-      options: [
-        { value: "graphic_designer", label: "Graphic Designer" },
-        { value: "journalist", label: "Journalist / Reporter" },
-        { value: "writer", label: "Writer / Author / Editor" },
-        { value: "photographer", label: "Photographer / Videographer" },
-        { value: "actor", label: "Actor / Performer" },
-        { value: "musician", label: "Musician / Singer" },
-        { value: "fashion_designer", label: "Fashion Designer" },
-        { value: "content_creator", label: "Content Creator / Influencer" },
-      ],
-    },
-    {
-      label: "Science & Environment",
-      options: [
-        { value: "scientist", label: "Scientist" },
-        { value: "biologist", label: "Biologist" },
-        { value: "chemist", label: "Chemist" },
-        { value: "physicist", label: "Physicist" },
-        { value: "environmental_scientist", label: "Environmental Scientist" },
-        { value: "geologist", label: "Geologist" },
-      ],
-    },
-    {
-      label: "Hospitality, Tourism & Service",
-      options: [
-        { value: "chef", label: "Chef / Cook" },
-        { value: "hotel_manager", label: "Hotel Manager" },
-        { value: "flight_attendant", label: "Flight Attendant" },
-        { value: "pilot", label: "Pilot" },
-        { value: "travel_agent", label: "Travel Agent / Tour Guide" },
-        { value: "customer_service", label: "Customer Service Representative" },
-        { value: "retail_worker", label: "Retail Salesperson" },
-      ],
-    },
-    {
-      label: "Skilled Trades & Construction",
-      options: [
-        { value: "electrician", label: "Electrician" },
-        { value: "plumber", label: "Plumber" },
-        { value: "carpenter", label: "Carpenter" },
-        { value: "mechanic", label: "Automotive Mechanic" },
-        { value: "welder", label: "Welder" },
-        { value: "construction_worker", label: "Construction Worker" },
-        { value: "driver", label: "Driver / Chauffeur" },
-        { value: "farmer", label: "Farmer / Agriculturist" },
-      ],
-    },
-    {
-      label: "Other",
-      options: [
-        { value: "student", label: "Student" },
-        { value: "homemaker", label: "Homemaker" },
-        { value: "freelancer", label: "Freelancer" },
-        { value: "retired", label: "Retired" },
-        { value: "unemployed", label: "Unemployed" },
-        { value: "other", label: "Other" },
-      ],
-    },
-  ]}
+  name="profession"
+  options={professions.map((profession) => ({
+    value: profession,
+    label: profession,
+  }))}
   value={
-    user.profession
-      ? { value: user.profession, label: user.profession.replace(/_/g, " ") }
-      : null
+    isOtherProfession
+      ? {
+          value: "Other (Please Specify)",
+          label: "Other (Please Specify)",
+        }
+      : user.profession
+        ? {
+            value: user.profession,
+            label: user.profession,
+          }
+        : null
   }
-  onChange={(selectedOption) =>
+  onChange={(selectedOption) => {
+    const value = selectedOption?.value || "";
+
+    setIsOtherProfession(value === "Other (Please Specify)");
+    setCustomProfession("");
+
     setUser((previous) => ({
       ...previous,
-      profession: selectedOption?.value || "",
-    }))
-  }
+      profession: value === "Other (Please Specify)" ? "" : value,
+    }));
+  }}
   placeholder="Search or select your profession..."
   isSearchable
   isClearable
   required
 />
+
+{isOtherProfession && (
+  <input
+    type="text"
+    placeholder="Add your profession"
+    value={customProfession}
+    onChange={(e) => setCustomProfession(e.target.value)}
+    required
+  />
+)}
    
 
   <label htmlFor="description">Description</label>
@@ -1002,6 +900,8 @@ console.log({
 
         setIsSignup(nextIsSignup);
         setMessage("");
+        setCustomProfession("");
+        setIsOtherProfession(false);
 
         setUser({
           name: "",

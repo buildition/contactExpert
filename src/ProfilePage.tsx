@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./ProfilePage.css";
 import Select from "react-select";
 import DashboardHeader from "./DashboardHeader";
+import { professions } from "./data/professions";
 
 type ProfilePageProps = {
   user: {
@@ -26,10 +27,6 @@ type ProfilePageProps = {
     contact: string;
     address: string;
   };
-  professionGroups: {
-    label: string;
-    options: [string, string][];
-  }[];
   editProfileLocationRef: React.RefObject<HTMLDivElement | null>;
   profileNameError: string;
   profileContactError: string;
@@ -44,7 +41,7 @@ type ProfilePageProps = {
     contact: string;
     address: string;
   }>>;
-  handleSaveProfile: () => Promise<void>;
+  handleSaveProfile: (profession?: string) => Promise<void>;
   onCancelEdit: () => void;
   onDeleteAccount: () => Promise<void>;
   onPrivacyClick: () => void;
@@ -60,7 +57,6 @@ function ProfilePage({
   onAcceptedContactsClick,
   showEditProfile,
   editProfile,
-  professionGroups,
   editProfileLocationRef,
   profileNameError,
   profileContactError,
@@ -73,9 +69,11 @@ function ProfilePage({
   onNotificationClick,
 }: ProfilePageProps) {
   const [showDeletePopup, setShowDeletePopup] = useState(false);
+  const [customProfession, setCustomProfession] = useState("");
+  const [isOtherProfession, setIsOtherProfession] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
-  const profession = user.profession?.replace(/_/g, " ") || "Member";
+  const profession = user.profession || "Member";
 
 const handleConfirmDelete = async () => {
   if (isDeleting) return;
@@ -99,7 +97,35 @@ const handleConfirmDelete = async () => {
   }
 };
 
+const handleSaveProfileWithProfession = async () => {
+  const professionToSave = isOtherProfession
+    ? customProfession.trim()
+    : editProfile.profession.trim();
 
+  if (!professionToSave) {
+    return;
+  }
+
+  await handleSaveProfile(professionToSave);
+};
+
+useEffect(() => {
+  if (!showEditProfile) return;
+
+  const currentProfession = editProfile.profession.trim();
+
+  const isStandardProfession =
+    professions.includes(currentProfession) &&
+    currentProfession !== "Other (Please Specify)";
+
+  if (currentProfession && !isStandardProfession) {
+    setIsOtherProfession(true);
+    setCustomProfession(currentProfession);
+  } else {
+    setIsOtherProfession(false);
+    setCustomProfession("");
+  }
+}, [showEditProfile]);
 
   return (
     <div className="contacts-dashboard profile-dashboard">
@@ -296,38 +322,55 @@ const handleConfirmDelete = async () => {
             </div>
 
             <div className="profile-form-group">
-                <label>Profession <span className="required-star">*</span></label>
+              <label>Profession <span className="required-star">*</span></label>
 
-                <Select
-                options={professionGroups.map((group) => ({
-                    label: group.label,
-                    options: group.options.map(([value, label]) => ({
-                    value,
-                    label,
-                    })),
+              <Select
+                inputId="edit-profession"
+                name="profession"
+                options={professions.map((profession) => ({
+                  value: profession,
+                  label: profession,
                 }))}
                 value={
-                    professionGroups
-                    .flatMap((group) =>
-                        group.options.map(([value, label]) => ({
-                        value,
-                        label,
-                        }))
-                    )
-                    .find((option) => option.value === editProfile.profession) || null
+                  isOtherProfession
+                    ? {
+                        value: "Other (Please Specify)",
+                        label: "Other (Please Specify)",
+                      }
+                    : editProfile.profession
+                      ? {
+                          value: editProfile.profession,
+                          label: editProfile.profession,
+                        }
+                      : null
                 }
-                onChange={(selectedOption) =>
-                    setEditProfile((prev) => ({
+                onChange={(selectedOption) => {
+                  const value = selectedOption?.value || "";
+
+                  setIsOtherProfession(value === "Other (Please Specify)");
+                  setCustomProfession("");
+
+                  setEditProfile((prev) => ({
                     ...prev,
-                    profession: selectedOption?.value || "",
-                    }))
-                }
+                    profession: value === "Other (Please Specify)" ? "" : value,
+                  }));
+                }}
                 placeholder="Search or select your profession..."
                 isSearchable
                 isClearable
                 className="profession-select"
                 classNamePrefix="profession-select"
+              />
+
+              {isOtherProfession && (
+                <input
+                  type="text"
+                  placeholder="Add your profession"
+                  value={customProfession}
+                  onChange={(e) => setCustomProfession(e.target.value)}
+                  required
                 />
+              )}
             </div>
 
             <div className="profile-form-group">
@@ -396,11 +439,11 @@ const handleConfirmDelete = async () => {
                 </button>
 
                 <button
-                type="button"
-                className="save-profile-btn save-btn"
-                onClick={handleSaveProfile}
+                  type="button"
+                  className="save-profile-btn save-btn"
+                  onClick={handleSaveProfileWithProfession}
                 >
-                Save Changes
+                  Save Changes
                 </button>
             </div>
 

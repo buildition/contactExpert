@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import contactLinkLogo from "./assets/images/Contact_Link_Logo.png";
+import contactExpertLogo from "./assets/images/ContactExpert_Logo.png";
 import "./DashboardHeader.css";
 import { useNavigate } from "react-router-dom";
 
@@ -69,7 +69,7 @@ function DashboardHeader({
       {/* Logo */}
       <div className="dashboard-brand">
         <img
-          src={contactLinkLogo}
+          src={contactExpertLogo}
           alt="Contact Link"
           onClick={handleLogoClick}
           style={{ cursor: "pointer" }}

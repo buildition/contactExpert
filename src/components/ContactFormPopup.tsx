@@ -2,16 +2,12 @@
 import { useEffect, useRef } from "react";
 import Select from "react-select";
 import "./ContactFormPopup.css";
+import { professions } from "../data/professions";
 
 type RowData = Record<
   string,
   string | number | boolean | null | undefined
 >;
-
-type ProfessionGroup = {
-  label: string;
-  options: [string, string][];
-};
 
 type ContactFormPopupProps = {
   show: boolean;
@@ -20,7 +16,6 @@ type ContactFormPopupProps = {
 
   headers: string[];
   editRow: RowData;
-  professionGroups: ProfessionGroup[];
 
   error: string;
   nameError: string;
@@ -45,7 +40,6 @@ function ContactFormPopup({
   saving,
   headers,
   editRow,
-  professionGroups,
   error,
   nameError,
   contactError,
@@ -249,52 +243,28 @@ useEffect(() => {
                 </label>
 
                 {header.trim().toLowerCase() === "profession" ? (
-                  <Select
-                    options={professionGroups.map((group) => ({
-                      label: group.label,
-                      options: group.options.map(
-                        ([value, label]) => ({
-                          value,
-                          label,
-                        })
-                      ),
-                    }))}
-                    value={
-                      editRow[header]
-                        ? professionGroups
-                            .flatMap((group) =>
-                              group.options.map(
-                                ([value, label]) => ({
-                                  value,
-                                  label,
-                                })
-                              )
-                            )
-                            .find(
-                              (option) =>
-                                option.value ===
-                                String(editRow[header])
-                            ) || {
-                              value: String(editRow[header]),
-                              label: String(editRow[header]).replace(
-                                /_/g,
-                                " "
-                              ),
-                            }
-                        : null
-                    }
-                    onChange={(selectedOption) =>
-                      onChange(
-                        header,
-                        selectedOption?.value || ""
-                      )
-                    }
-                    placeholder="Search or select your profession..."
-                    isSearchable
-                    isClearable
-                    className="profession-select"
-                    classNamePrefix="profession-select"
-                  />
+                <Select
+                  options={professions.map((profession) => ({
+                    value: profession,
+                    label: profession,
+                  }))}
+                  value={
+                    editRow[header]
+                      ? {
+                          value: String(editRow[header]),
+                          label: String(editRow[header]),
+                        }
+                      : null
+                  }
+                  onChange={(selectedOption) =>
+                    onChange(header, selectedOption?.value || "")
+                  }
+                  placeholder="Search or select your profession..."
+                  isSearchable
+                  isClearable
+                  className="profession-select"
+                  classNamePrefix="profession-select"
+                />
                 ) : header.trim().toLowerCase() === "description" ? (
                   <>
                     <textarea

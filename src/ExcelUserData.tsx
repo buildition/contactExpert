@@ -23,7 +23,7 @@ import PendingContactRequests from "./components/PendingContactRequests";
 import AcceptedContactRequests from "./components/AcceptedContactRequests";
 import ExpertPeoplePopup from "./components/ExpertPeoplePopup";
 import { removeAcceptedContact } from "./services/contactApi";
-import contactLinkLogo from "./assets/images/Contact_Link_Logo.png";
+import contactExpertLogo from "./assets/images/ContactExpert_Logo.png";
 
 
 type ExcelDataProps = {
@@ -264,11 +264,6 @@ useEffect(() => {
 }, [location.pathname, loadAcceptedRequests]);
 
 
-type ProfessionGroup = {
-  label: string;
-  options: [string, string][];
-};
-
 const handleVisibilityChange = async (visible: boolean) => {
   setPrivacyLoading(true);
 
@@ -348,149 +343,6 @@ const getDisplayContact = (row: RowData) => {
     String(row.Contact || row.contact || "")
   );
 };
-
-const professionGroups: ProfessionGroup[] = [
-    {
-      label: "Healthcare & Medicine",
-      options: [
-        ["doctor", "Doctor / Physician"],
-        ["nurse", "Nurse"],
-        ["pharmacist", "Pharmacist"],
-        ["dentist", "Dentist"],
-        ["surgeon", "Surgeon"],
-        ["psychologist", "Psychologist / Therapist"],
-        ["physiotherapist", "Physiotherapist"],
-        ["veterinarian", "Veterinarian"],
-        ["paramedic", "Paramedic / EMT"],
-        ["lab_technician", "Medical Lab Technician"],
-      ],
-    },
-    {
-      label: "Technology & IT",
-      options: [
-        ["software_engineer", "Software Engineer / Developer"],
-        ["data_scientist", "Data Scientist / Analyst"],
-        ["it_support", "IT Support Specialist"],
-        ["cybersecurity", "Cybersecurity Analyst"],
-        ["web_developer", "Web Developer"],
-        ["network_engineer", "Network Engineer"],
-        ["ui_ux_designer", "UI/UX Designer"],
-        ["product_manager", "Product Manager"],
-        ["ai_ml_engineer", "AI / Machine Learning Engineer"],
-      ],
-    },
-    {
-      label: "Engineering & Architecture",
-      options: [
-        ["civil_engineer", "Civil Engineer"],
-        ["mechanical_engineer", "Mechanical Engineer"],
-        ["electrical_engineer", "Electrical Engineer"],
-        ["chemical_engineer", "Chemical Engineer"],
-        ["architect", "Architect"],
-        ["surveyor", "Surveyor"],
-        ["industrial_designer", "Industrial Designer"],
-      ],
-    },
-    {
-      label: "Business, Finance & Management",
-      options: [
-        ["accountant", "Accountant"],
-        ["auditor", "Auditor"],
-        ["financial_analyst", "Financial Analyst"],
-        ["banker", "Banker"],
-        ["hr_manager", "Human Resources (HR) Manager"],
-        ["business_analyst", "Business Analyst"],
-        ["marketing_manager", "Marketing Manager"],
-        ["sales_executive", "Sales Executive"],
-        ["entrepreneur", "Entrepreneur / Business Owner"],
-        ["consultant", "Management Consultant"],
-      ],
-    },
-    {
-      label: "Education & Academia",
-      options: [
-        ["teacher", "School Teacher"],
-        ["professor", "University Professor / Lecturer"],
-        ["tutor", "Private Tutor"],
-        ["researcher", "Academic Researcher"],
-        ["librarian", "Librarian"],
-        ["principal", "School Principal / Administrator"],
-      ],
-    },
-    {
-      label: "Law & Public Policy",
-      options: [
-        ["lawyer", "Lawyer / Advocate"],
-        ["judge", "Judge / Magistrate"],
-        ["paralegal", "Paralegal"],
-        ["civil_servant", "Civil Servant / Government Officer"],
-        ["police_officer", "Police Officer"],
-        ["military", "Military / Armed Forces Personnel"],
-        ["firefighter", "Firefighter"],
-      ],
-    },
-    {
-      label: "Arts, Media & Entertainment",
-      options: [
-        ["graphic_designer", "Graphic Designer"],
-        ["journalist", "Journalist / Reporter"],
-        ["writer", "Writer / Author / Editor"],
-        ["photographer", "Photographer / Videographer"],
-        ["actor", "Actor / Performer"],
-        ["musician", "Musician / Singer"],
-        ["fashion_designer", "Fashion Designer"],
-        ["content_creator", "Content Creator / Influencer"],
-      ],
-    },
-    {
-      label: "Science & Environment",
-      options: [
-        ["scientist", "Scientist"],
-        ["biologist", "Biologist"],
-        ["chemist", "Chemist"],
-        ["physicist", "Physicist"],
-        ["environmental_scientist", "Environmental Scientist"],
-        ["geologist", "Geologist"],
-      ],
-    },
-    {
-      label: "Hospitality, Tourism & Service",
-      options: [
-        ["chef", "Chef / Cook"],
-        ["hotel_manager", "Hotel Manager"],
-        ["flight_attendant", "Flight Attendant"],
-        ["pilot", "Pilot"],
-        ["travel_agent", "Travel Agent / Tour Guide"],
-        ["customer_service", "Customer Service Representative"],
-        ["retail_worker", "Retail Salesperson"],
-      ],
-    },
-    {
-      label: "Skilled Trades & Construction",
-      options: [
-        ["electrician", "Electrician"],
-        ["plumber", "Plumber"],
-        ["carpenter", "Carpenter"],
-        ["mechanic", "Automotive Mechanic"],
-        ["welder", "Welder"],
-        ["construction_worker", "Construction Worker"],
-        ["driver", "Driver / Chauffeur"],
-        ["farmer", "Farmer / Agriculturist"],
-      ],
-    },
-    {
-      label: "Other",
-      options: [
-        ["student", "Student"],
-        ["homemaker", "Homemaker"],
-        ["freelancer", "Freelancer"],
-        ["retired", "Retired"],
-        ["unemployed", "Unemployed"],
-        ["other", "Other"],
-      ],
-    },
-  ];
-
   
 
 const [editProfile, setEditProfile] = useState({
@@ -558,11 +410,13 @@ const handleProfileChange = (
   }));
 };
 
-const handleSaveProfile = async () => {
+const handleSaveProfile = async (professionOverride?: string) => {
   setProfileError("");
 
   const enteredName = editProfile.name.trim();
   const enteredContact = editProfile.contact.trim();
+  const professionToSave =
+    professionOverride ?? editProfile.profession;
 
   if (!enteredName) {
     setProfileNameError("Name is required.");
@@ -579,8 +433,8 @@ const handleSaveProfile = async () => {
     return;
   }
 
-  if (!editProfile.profession) {
-    setProfileError("Please select your profession.");
+  if (!professionToSave.trim()) {
+    setProfileError("Please enter or select your profession.");
     return;
   }
 
@@ -604,11 +458,16 @@ const handleSaveProfile = async () => {
   try {
     await onUpdateUser({
       name: enteredName,
-      profession: editProfile.profession,
+      profession: professionToSave.trim(),
       description: editProfile.description,
       contact: enteredContact,
       address: editProfile.address,
     });
+
+    setEditProfile((prev) => ({
+      ...prev,
+      profession: professionToSave.trim(),
+    }));
 
     setShowEditProfile(false);
     setError("");
@@ -833,7 +692,6 @@ if (location.pathname === "/profile") {
 
       showEditProfile={showEditProfile}
       editProfile={editProfile}
-      professionGroups={professionGroups}
       editProfileLocationRef={editProfileLocationRef}
       profileNameError={profileNameError}
       profileContactError={profileContactError}
@@ -857,7 +715,7 @@ if (loading) {
     <div className="fullscreen-loader" role="status">
       <div className="loader-content">
         <img
-          src={contactLinkLogo}
+          src={contactExpertLogo}
           alt="ContactExpert"
           className="loader-logo"
         />
@@ -1040,7 +898,6 @@ return (
         ].includes(normalized);
       })}
       editRow={editRow}
-      professionGroups={professionGroups}
       error={error}
       nameError={nameError}
       contactError={contactError}

@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import "./LandingPage.css";
-import contactLinkLogo from "../assets/images/Contact_Link_Logo.png";
+import contactExpertLogo from "../assets/images/ContactExpert_Logo.png";
 import contactLinkWhiteLogo from "../assets/images/ContactExpert_White_Logo.png";
 import InstallAppButton from "./InstallAppButton";
 
@@ -68,7 +68,7 @@ function LandingPage({
       {/* HEADER */}
       <header className="landing-header">
         <a href="/" className="landing-logo">
-          <img src={contactLinkLogo} alt="ContactExpert Logo" />
+          <img src={contactExpertLogo} alt="ContactExpert Logo" />
         </a>
 
         <nav className="landing-nav">
