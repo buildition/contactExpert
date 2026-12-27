@@ -25,17 +25,24 @@ export type ExpertCountResponse = ApiResponse & {
 /**
  * Get expert count
  */
+
+/**
+ * Get expert count using PublicID or contact number
+ */
 export async function fetchExpertCount(
   apiUrl: string,
   sessionToken: string,
-  expertContact: string
+  expertContact?: string,
+  ownerPublicId?: string
 ): Promise<ExpertCountResponse> {
   return postContactApi<ExpertCountResponse>(apiUrl, {
     action: "getExpertCount",
     sessionToken,
     expertContact,
+    ownerPublicId,
   });
 }
+
 
 /**
  * Get logged-in user's Expert List

@@ -523,45 +523,16 @@ const getCityState = (address: string) => {
 
 
 // Check whether this contact has registered an account.
+
 const isVerifiedContact = (row: RowData) => {
-  const contactHeader = getContactHeader(row);
-  const ownerHeader = getOwnerHeader(row);
-
-  if (!contactHeader || !ownerHeader) return false;
-
-  const contactNumber = normalizeContact(row[contactHeader]);
-
-  const addedBy = String(row[ownerHeader] ?? "");
-
-  const ownerNumbers = addedBy.match(/\((\d{10})\)/g) || [];
-
-  return ownerNumbers.some(
-    (owner) => normalizeContact(owner) === contactNumber
-  );
+  return row.IsVerified === true ||
+    String(row.IsVerified).toLowerCase() === "true";
 };
-
 
 const getVerifiedByName = (row: RowData) => {
-  const contactHeader = getContactHeader(row);
-  const ownerHeader = getOwnerHeader(row);
-
-  if (!contactHeader || !ownerHeader) return "";
-
-  const contactNumber = normalizeContact(row[contactHeader]);
-  const addedBy = String(row[ownerHeader] ?? "");
-
-  const owners = addedBy.split(";");
-
-  const verifiedOwner = owners.find((owner) => {
-    const match = owner.match(/\((\d{10})\)/);
-
-    return match && normalizeContact(match[1]) === contactNumber;
-  });
-
-  return verifiedOwner
-    ? verifiedOwner.replace(/\s*\(\d{10}\)/, "").trim()
-    : "";
+  return String(row.VerifiedByName || "");
 };
+
 
 const filteredRows = rows
   .map((row, originalIndex) => ({ row, originalIndex }))
@@ -856,7 +827,11 @@ return (
           contactName={contactName}
           profession={profession}
           cityState={cityState}
-          expertCount={expertCounts[contact] || 0}
+          expertCount={
+            expertCounts[
+              String(row.ContactRequestOwnerId || "").trim() || contact
+            ] || 0
+          }
           isVerified={isVerifiedContact(row)}
           verifiedByName={getVerifiedByName(row)}
           isAddedByCurrentUser={isAddedByCurrentUser(row)}

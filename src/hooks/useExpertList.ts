@@ -73,56 +73,72 @@ export function useExpertList({
   }, [apiUrl, userContact, sessionToken]);
 
   // 2. Fetch expert counts for all contacts
-  useEffect(() => {
-    if (!sessionToken || rows.length === 0) {
-      setExpertCounts({});
-      return;
-    }
 
-    let isMounted = true;
+// 2. Fetch expert counts for all contacts using PublicID
+useEffect(() => {
+  if (!sessionToken || rows.length === 0) {
+    setExpertCounts({});
+    return;
+  }
 
-    const fetchAllExpertCounts = async () => {
-      try {
-        const uniqueContacts = [
-          ...new Set(rows.map(getRowContact).filter(Boolean)),
-        ];
+  let isMounted = true;
 
-        const counts: Record<string, number> = {};
+  const fetchAllExpertCounts = async () => {
+    try {
+      const uniqueOwners = [
+        ...new Map(
+          rows
+            .map((row) => ({
+              publicId: String(row.ContactRequestOwnerId || "").trim(),
+              contact: getRowContact(row),
+            }))
+            .filter((item) => item.publicId || item.contact)
+            .map((item) => [
+              item.publicId || item.contact,
+              item,
+            ])
+        ).values(),
+      ];
 
-        await Promise.all(
-          uniqueContacts.map(async (contact) => {
-            try {
-              const result = await fetchExpertCount(
-                apiUrl,
-                sessionToken,
-                contact
-              );
+      const counts: Record<string, number> = {};
 
-              if (result.success) {
-                counts[contact] = result.count ?? 0;
-              }
-            } catch (error) {
-              console.error(`Expert count error for ${contact}:`, error);
+      await Promise.all(
+        uniqueOwners.map(async ({ publicId, contact }) => {
+          try {
+            const result = await fetchExpertCount(
+              apiUrl,
+              sessionToken,
+              publicId ? undefined : contact,
+              publicId || undefined
+            );
+
+            if (result.success) {
+              const key = publicId || contact;
+              counts[key] = result.count ?? 0;
             }
-          })
-        );
+          } catch (error) {
+            console.error("Expert count error:", error);
+          }
+        })
+      );
 
-        if (isMounted) {
-          setExpertCounts(counts);
-        }
-      } catch (error) {
-        if (isMounted) {
-          console.error("Fetch all expert counts error:", error);
-        }
+      if (isMounted) {
+        setExpertCounts(counts);
       }
-    };
+    } catch (error) {
+      if (isMounted) {
+        console.error("Fetch all expert counts error:", error);
+      }
+    }
+  };
 
-    fetchAllExpertCounts();
+  fetchAllExpertCounts();
 
-    return () => {
-      isMounted = false;
-    };
-  }, [apiUrl, rows, sessionToken, getRowContact]);
+  return () => {
+    isMounted = false;
+  };
+}, [apiUrl, rows, sessionToken, getRowContact]);
+
 
   // 3. Fetch logged-in user's Expert List
   useEffect(() => {

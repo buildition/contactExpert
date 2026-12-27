@@ -185,17 +185,19 @@ function ContactCard({
                 .toLowerCase()
                 .replace(/[\s_-]/g, "");
 
-              const hiddenFields = [
-                "name",
-                "profession",
-                "email",
-                "emailaddress",
-                "contactvisibletoall",
-                "addedby",
-                "contactrequestownerid",
-                "contactdisplay",
-                "contactrequeststatus",
-              ];
+                const hiddenFields = [
+                  "name",
+                  "profession",
+                  "email",
+                  "emailaddress",
+                  "contactvisibletoall",
+                  "addedby",
+                  "contactrequestownerid",
+                  "contactdisplay",
+                  "contactrequeststatus",
+                  "isverified",
+                  "verifiedbyname",
+                ];
 
               return !hiddenFields.includes(normalizedHeader);
             })
