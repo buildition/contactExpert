@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import Select from "react-select";
 import "./ContactFormPopup.css";
-import { professions } from "../data/professions";
+import { professionGroups } from "../data/professions";
 
 type RowData = Record<
   string,
@@ -243,28 +243,25 @@ useEffect(() => {
                 </label>
 
                 {header.trim().toLowerCase() === "profession" ? (
-                <Select
-                  options={professions.map((profession) => ({
-                    value: profession,
-                    label: profession,
-                  }))}
-                  value={
-                    editRow[header]
-                      ? {
-                          value: String(editRow[header]),
-                          label: String(editRow[header]),
-                        }
-                      : null
-                  }
-                  onChange={(selectedOption) =>
-                    onChange(header, selectedOption?.value || "")
-                  }
-                  placeholder="Search or select your profession..."
-                  isSearchable
-                  isClearable
-                  className="profession-select"
-                  classNamePrefix="profession-select"
-                />
+                  <Select
+                    inputId="profession"
+                    name="profession"
+                    options={professionGroups}
+                    value={
+                      professionGroups
+                        .flatMap((group) => group.options)
+                        .find(
+                          (option) =>
+                            option.value === String(editRow[header] ?? "")
+                        ) ?? null
+                    }
+                    onChange={(selectedOption) => {
+                      onChange(header, selectedOption?.value ?? "");
+                    }}
+                    placeholder="Search or select profession..."
+                    isSearchable
+                    isClearable
+                  />
                 ) : header.trim().toLowerCase() === "description" ? (
                   <>
                     <textarea

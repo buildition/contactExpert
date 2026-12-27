@@ -8,7 +8,7 @@ import contactExpertLogo from "./assets/images/ContactExpert_Logo.png";
 import Select from "react-select";
 import LandingPage from "./pages/LandingPage";
 import { useNavigate, useLocation } from "react-router-dom";
-import { professions } from "./data/professions";
+import { professionGroups } from "./data/professions";
 
 type User = {
   name: string;
@@ -765,10 +765,7 @@ console.log({
 <Select
   inputId="profession"
   name="profession"
-  options={professions.map((profession) => ({
-    value: profession,
-    label: profession,
-  }))}
+  options={professionGroups}
   value={
     isOtherProfession
       ? {
@@ -790,7 +787,8 @@ console.log({
 
     setUser((previous) => ({
       ...previous,
-      profession: value === "Other (Please Specify)" ? "" : value,
+      profession:
+        value === "Other (Please Specify)" ? "" : value,
     }));
   }}
   placeholder="Search or select your profession..."

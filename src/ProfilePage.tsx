@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import "./ProfilePage.css";
 import Select from "react-select";
 import DashboardHeader from "./DashboardHeader";
-import { professions } from "./data/professions";
+import { professionGroups } from "./data/professions";
 
 type ProfilePageProps = {
   user: {
@@ -114,8 +114,12 @@ useEffect(() => {
 
   const currentProfession = editProfile.profession.trim();
 
+  const standardProfessions = professionGroups.flatMap(
+    (group) => group.options.map((option) => option.value)
+  );
+
   const isStandardProfession =
-    professions.includes(currentProfession) &&
+    standardProfessions.includes(currentProfession) &&
     currentProfession !== "Other (Please Specify)";
 
   if (currentProfession && !isStandardProfession) {
@@ -323,43 +327,38 @@ useEffect(() => {
 
             <div className="profile-form-group">
               <label>Profession <span className="required-star">*</span></label>
-
               <Select
-                inputId="edit-profession"
+                inputId="profession"
                 name="profession"
-                options={professions.map((profession) => ({
-                  value: profession,
-                  label: profession,
-                }))}
+                options={professionGroups}
                 value={
                   isOtherProfession
                     ? {
                         value: "Other (Please Specify)",
                         label: "Other (Please Specify)",
                       }
-                    : editProfile.profession
-                      ? {
-                          value: editProfile.profession,
-                          label: editProfile.profession,
-                        }
-                      : null
+                    : professionGroups
+                        .flatMap((group) => group.options)
+                        .find(
+                          (option) =>
+                            option.value === editProfile.profession
+                        ) ?? null
                 }
                 onChange={(selectedOption) => {
-                  const value = selectedOption?.value || "";
+                  const value = selectedOption?.value ?? "";
+                  const isOther = value === "Other (Please Specify)";
 
-                  setIsOtherProfession(value === "Other (Please Specify)");
+                  setIsOtherProfession(isOther);
                   setCustomProfession("");
 
-                  setEditProfile((prev) => ({
-                    ...prev,
-                    profession: value === "Other (Please Specify)" ? "" : value,
+                  setEditProfile((previous) => ({
+                    ...previous,
+                    profession: isOther ? "" : value,
                   }));
                 }}
                 placeholder="Search or select your profession..."
                 isSearchable
                 isClearable
-                className="profession-select"
-                classNamePrefix="profession-select"
               />
 
               {isOtherProfession && (
@@ -367,7 +366,9 @@ useEffect(() => {
                   type="text"
                   placeholder="Add your profession"
                   value={customProfession}
-                  onChange={(e) => setCustomProfession(e.target.value)}
+                  onChange={(event) =>
+                    setCustomProfession(event.target.value)
+                  }
                   required
                 />
               )}
