@@ -121,7 +121,7 @@ function ContactCard({
                     ★ {expertCount - 1}
                   </span>
 
-                  <span className="expert-tooltip">
+                  {/* <span className="expert-tooltip">
                     <span className="tooltip-star">★</span>
 
                     {expertCount - 1}{" "}
@@ -129,7 +129,7 @@ function ContactCard({
                       ? "person has"
                       : "people have"}{" "}
                     added this contact to their Expert List
-                  </span>
+                  </span> */}
 
                 </span>
               )}

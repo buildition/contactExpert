@@ -172,56 +172,68 @@ useEffect(() => {
   }, [apiUrl, userContact, sessionToken]);
 
   // 4. Open Expert People popup and fetch its people
-  const handleExpertBadgeClick = async (
-    row: RowData,
-    event: MouseEvent
-  ) => {
-    event.preventDefault();
-    event.stopPropagation();
+// 4. Open Expert People popup and fetch its people
+const handleExpertBadgeClick = async (
+  row: RowData,
+  event: MouseEvent
+) => {
+  event.preventDefault();
+  event.stopPropagation();
 
-    const expertContact = getRowContact(row);
+  const expertContact = getRowContact(row);
 
-    if (!expertContact) return;
+  // Use PublicID for masked contacts
+  const ownerPublicId = String(
+    row.ContactRequestOwnerId || ""
+  ).trim();
 
-    const nameHeader = Object.keys(row).find(
-      (header) => header.trim().toLowerCase() === "name"
+  // Continue if either contact or PublicID is available
+  if (!expertContact && !ownerPublicId) {
+    console.error("Expert identification missing:", row);
+    return;
+  }
+
+  const nameHeader = Object.keys(row).find(
+    (header) => header.trim().toLowerCase() === "name"
+  );
+
+  const expertName = nameHeader
+    ? String(row[nameHeader] || "Expert")
+    : "Expert";
+
+  // Open the same popup for visible and masked contacts
+  setSelectedExpertName(expertName);
+  setExpertPeople([]);
+  setShowExpertPopup(true);
+  setExpertPeopleLoading(true);
+
+  try {
+    const result = await fetchExpertAddedPeople(
+      apiUrl,
+      sessionToken,
+      expertContact || undefined,
+      ownerPublicId || undefined
     );
 
-    const expertName = nameHeader
-      ? String(row[nameHeader] || "Expert")
-      : "Expert";
-
-    setSelectedExpertName(expertName);
-    setExpertPeople([]);
-    setShowExpertPopup(true);
-    setExpertPeopleLoading(true);
-
-    try {
-      const result = await fetchExpertAddedPeople(
-        apiUrl,
-        sessionToken,
-        expertContact
+    if (!result.success) {
+      throw new Error(
+        result.message || "Unable to fetch expert list."
       );
-
-      if (!result.success) {
-        throw new Error(
-          result.message || "Unable to fetch expert list."
-        );
-      }
-
-      setExpertPeople(result.people || []);
-    } catch (error) {
-      console.error("Expert people fetch error:", error);
-
-      alert(
-        error instanceof Error
-          ? error.message
-          : "Unable to load Expert List."
-      );
-    } finally {
-      setExpertPeopleLoading(false);
     }
-  };
+
+    setExpertPeople(result.people || []);
+  } catch (error) {
+    console.error("Expert people fetch error:", error);
+
+    alert(
+      error instanceof Error
+        ? error.message
+        : "Unable to load Expert List."
+    );
+  } finally {
+    setExpertPeopleLoading(false);
+  }
+};
 
   // 5. Add contact to logged-in user's Expert List
   const addToExpertList = async (row: RowData) => {

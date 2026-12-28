@@ -1429,7 +1429,7 @@
 
 
 /* Toast-style hover popup */
-.expert-tooltip {
+/* .expert-tooltip {
   position: absolute;
   top: calc(100% + 10px);
   left: 50%;
@@ -1460,10 +1460,10 @@
 
   transition: all 0.25s ease;
   z-index: 1000;
-}
+} */
 
 /* Small arrow */
-.expert-tooltip::before {
+/* .expert-tooltip::before {
   content: "";
   position: absolute;
   bottom: 100%;
@@ -1477,14 +1477,14 @@
   color: #ffc83d;
   font-size: 16px;
   flex-shrink: 0;
-}
+} */
 
 /* Show popup on hover */
-.expert-count-wrapper:hover .expert-tooltip {
+/* .expert-count-wrapper:hover .expert-tooltip {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, 0);
-}
+} */
 /* Mobile contact card font sizes */
 @media (max-width: 600px) {
 

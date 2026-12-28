@@ -63,12 +63,14 @@ export async function fetchExpertList(
 export async function fetchExpertAddedPeople(
   apiUrl: string,
   sessionToken: string,
-  expertContact: string
+  expertContact?: string,
+  ownerPublicId?: string
 ): Promise<ExpertPeopleResponse> {
   return postContactApi<ExpertPeopleResponse>(apiUrl, {
     action: "getExpertAddedPeople",
     sessionToken,
     expertContact,
+    ownerPublicId,
   });
 }
 
