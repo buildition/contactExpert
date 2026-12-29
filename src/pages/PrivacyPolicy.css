@@ -1,0 +1,142 @@
+
+.privacy-page {
+  width: 100%;
+  min-height: 100vh;
+  background: #f8f9fd;
+  color: #102b59;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.privacy-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 35px 20px 55px;
+}
+
+.privacy-hero {
+    text-align: center;
+    margin-bottom: 45px;
+} 
+
+.privacy-hero h1 {
+    color: #102b59;
+    font-size: 36px;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+
+.privacy-hero p {
+  max-width: 700px;
+  margin: 0 auto 15px;
+  color: #17223c;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.privacy-hero span {
+    color: #858b9b;
+    font-size: 13px;
+}
+
+.privacy-content {
+  background: #fff;
+  padding: 35px;
+  border-radius: 15px;
+  border: 1px solid #e7eaf2;
+  box-shadow: 0 4px 15px #102b5908;
+}
+
+.privacy-content section {
+  margin-bottom: 30px;
+}
+
+.privacy-content h2 {
+  color: #0755a7;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.privacy-content p {
+  color: #3d4658;
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 0 0 12px;
+}
+
+.privacy-content ul {
+  padding-left: 25px;
+  margin: 10px 0 15px;
+}
+
+.privacy-content li {
+  color: #3d4658;
+  font-size: 15px;
+  line-height: 1.8;
+  margin-bottom: 7px;
+}
+
+.privacy-contact {
+  background: #f3f7ff;
+  padding: 18px;
+  border-radius: 10px;
+  margin-top: 15px;
+}
+
+.privacy-contact p {
+  margin-bottom: 8px;
+}
+
+.privacy-contact a {
+  color: #0755a7;
+  text-decoration: none;
+}
+
+.privacy-contact a:hover {
+  text-decoration: underline;
+}
+
+.privacy-bottom {
+  text-align: center;
+  border-top: 1px solid #e7eaf2;
+  padding-top: 25px;
+  margin-top: 25px;
+}
+
+.privacy-bottom button {
+  background: #ef7900;
+  color: #fff;
+  border: none;
+  border-radius: 25px;
+  padding: 12px 25px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.privacy-bottom button:hover {
+  background: #d96500;
+}
+
+@media (max-width: 768px) {
+  .privacy-container {
+    padding: 20px 12px 35px;
+  }
+
+  .privacy-hero {
+    padding: 30px 15px;
+  }
+
+  .privacy-content {
+    padding: 22px 17px;
+  }
+
+  .privacy-content h2 {
+    font-size: 18px;
+  }
+
+  .privacy-content p,
+  .privacy-content li {
+    font-size: 14px;
+  }
+}

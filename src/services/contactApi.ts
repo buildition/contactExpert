@@ -5,6 +5,17 @@ export type ApiResponse = {
   [key: string]: unknown;
 };
 
+export type PublicExpert = {
+  name: string;
+  profession: string;
+  description: string;
+  serviceLocation: string;
+};
+
+export type PublicExpertsResponse = ApiResponse & {
+  rows?: PublicExpert[];
+};
+
 type FetchContactsResponse<T> = {
   success?: boolean;
   message?: string;
@@ -298,4 +309,35 @@ export async function getContactRequestStatus(
   }
 
   return result;
+}
+
+/**
+ * Search registered experts publicly.
+ * No login required.
+ *
+ * IMPORTANT:
+ * The backend must return only public profile fields.
+ * Never return actual contact numbers.
+ */
+export async function searchPublicExperts(
+  apiUrl: string,
+  search: string,
+  location: string
+): Promise<PublicExpert[]> {
+  const result = await postContactApi<PublicExpertsResponse>(
+    apiUrl,
+    {
+      action: "searchPublicExperts",
+      search: search.trim(),
+      location: location.trim(),
+    }
+  );
+
+  if (!result.success) {
+    throw new Error(
+      result.message || "Unable to search experts."
+    );
+  }
+
+  return Array.isArray(result.rows) ? result.rows : [];
 }

@@ -1,0 +1,103 @@
+
+.public-expert-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid #e8e9ef;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.public-expert-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09);
+}
+
+.public-card-top {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.public-expert-avatar {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #32385d;
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.public-expert-info h3 {
+  margin: 0 0 5px;
+  color: #32385d;
+  font-size: 17px;
+}
+
+.public-profession {
+  color: #e32629;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.public-description {
+  margin: 18px 0 12px;
+  color: #666;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.public-location {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: #666;
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.public-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f5f6fa;
+  border-radius: 7px;
+  padding: 10px 12px;
+  margin-top: 18px;
+}
+
+.masked-number {
+  color: #555;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+
+.public-eye-btn {
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.public-contact-btn {
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px;
+  border: none;
+  border-radius: 7px;
+  background: #32385d;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.public-contact-btn:hover,
+.results-login-btn:hover {
+  background: #252a49;
+}

@@ -9,6 +9,13 @@ import Select from "react-select";
 import LandingPage from "./pages/LandingPage";
 import { useNavigate, useLocation } from "react-router-dom";
 import { professionGroups } from "./data/professions";
+import ExpertSearchResults from "./pages/ExpertSearchResults";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Terms from "./pages/Terms";
+import ContactUs from "./pages/ContactUs";
+import AboutUs from "./components/AboutUs";
+
+
 
 type User = {
   name: string;
@@ -687,15 +694,46 @@ const handleUpdateUser = async (updatedDetails: {
 
 
 
+// Public expert search results page
+if (location.pathname === "/experts") {
+  return (
+    <ExpertSearchResults
+      apiUrl={API_URL}
+      onLogin={handleLandingLogin}
+    />
+  );
+}
+
+// Public Privacy Policy page
+if (location.pathname === "/privacy-policy") {
+  return <PrivacyPolicy />;
+}
+
+// Public Terms & Conditions page
+if (location.pathname === "/terms") {
+  return <Terms />;
+}
+
+// Public Contact Us page
+if (location.pathname === "/contact") {
+  return <ContactUs />;
+}
+
+// Public About Us page
+if (location.pathname === "/about") {
+  return <AboutUs />;
+}
+
+// Existing logged-in dashboard
 if (loggedIn) {
   return (
-  <ExcelData
-    user={user}
-    onLogout={handleLogout}
-    onUpdateUser={handleUpdateUser}
-    isContactVisible={isContactVisible}
-    onVisibilityChange={handlePrivacyChange}
-  />
+    <ExcelData
+      user={user}
+      onLogout={handleLogout}
+      onUpdateUser={handleUpdateUser}
+      isContactVisible={isContactVisible}
+      onVisibilityChange={handlePrivacyChange}
+    />
   );
 }
 

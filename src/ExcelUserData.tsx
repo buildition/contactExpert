@@ -566,7 +566,24 @@ if (filterType === "my" && !isAddedByCurrentUser(row)) {
     return true;
   });
 
-
+console.table(
+  rows
+    .filter((row) =>
+      String(
+        Object.entries(row).find(
+          ([key]) => key.trim().toLowerCase() === "profession"
+        )?.[1] ?? ""
+      )
+        .toLowerCase()
+        .includes("nurse")
+    )
+    .map((row) => ({
+      Name: row.Name,
+      Profession: row.Profession,
+      Contact: getRowContact(row),
+      AddedBy: row.AddedBy,
+    }))
+);
   // const buttonStyle = {
   //   padding: "7px 12px",
   //   margin: "3px",
@@ -813,6 +830,18 @@ return (
       const cityState = getCityState(address);
 
       const contact = getRowContact(row);
+
+      if (profession.toLowerCase().includes("nurse")) {
+  console.log("NURSE CARD RENDER:", {
+    contactName,
+    profession,
+    originalIndex,
+    contact: getRowContact(row),
+    ownerPublicId: row.ContactRequestOwnerId,
+    contactDisplay: row.ContactDisplay,
+    contactRequestStatus: row.ContactRequestStatus,
+  });
+}
 
       return (
         <ContactCard

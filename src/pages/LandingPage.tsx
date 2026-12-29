@@ -1,9 +1,10 @@
 
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./LandingPage.css";
-import contactExpertLogo from "../assets/images/ContactExpert_Logo.png";
-import contactLinkWhiteLogo from "../assets/images/ContactExpert_White_Logo.png";
-import InstallAppButton from "./InstallAppButton";
+import LandingHeader from "../components/LandingHeader";
+import Footer from "../components/Footer";
+import SearchBar from "../components/SearchBar";
 
 const popularServices = [
   { name: "Plumber", icon: "🚰" },
@@ -43,6 +44,7 @@ function LandingPage({
   onGetStarted,
   onLogin,
 }: LandingPageProps) {
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");
   // const [language, setLanguage] = useState("English");
@@ -66,51 +68,11 @@ function LandingPage({
     <div className="landing-page">
 
       {/* HEADER */}
-      <header className="landing-header">
-        <a href="/" className="landing-logo">
-          <img src={contactExpertLogo} alt="ContactExpert Logo" />
-        </a>
-
-        <nav className="landing-nav">
-          <a href="/" className="active-nav">⌂ Home</a>
-          <a href="/categories">Categories⌄</a>
-          <a href="/register-expert">Register as Expert</a>
-          <a href="/about">About Us</a>
-          <a href="/contact">Contact Us</a>
-        </nav>
-
-        <div className="landing-header-actions">
-          {/* <select
-            className="language-select"
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-            aria-label="Select language"
-          >
-            <option value="English">🌐 English</option>
-            <option value="हिन्दी">हिन्दी</option>
-            <option value="मराठी">मराठी</option>
-          </select> */}
-
-          <button
-            type="button"
-            className="login-btn"
-            onClick={onLogin}
-          >
-            ♙ Login
-          </button>
-
-          <button
-            type="button"
-            className="signup-btn"
-            onClick={onGetStarted}
-          >
-            Sign Up
-          </button>
-        </div>
-        <div className="hero-actions">
-          <InstallAppButton />
-        </div>
-      </header>
+      <LandingHeader
+        onLogin={onLogin}
+        onGetStarted={onGetStarted}
+        activePage="home"
+      />
 
       {/* HERO SECTION */}
       <section className="landing-hero">
@@ -124,31 +86,7 @@ function LandingPage({
             Connect directly with trusted local service providers.
           </p>
 
-          <form className="hero-search" onSubmit={handleSearch}>
-            <div className="search-input-group">
-              <span>⌕</span>
-              <input
-                type="text"
-                placeholder="Search plumber, electrician, maid..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-
-            <div className="location-input-group">
-              <span>📍</span>
-              <input
-                type="text"
-                placeholder="Select city / area"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-              />
-            </div>
-
-            <button type="submit" className="search-btn">
-              Search Experts
-            </button>
-          </form>
+          <SearchBar />
 
           <div className="hero-features">
             <span>🛡️ Trusted Professionals</span>
@@ -157,7 +95,7 @@ function LandingPage({
           </div>
         </div>
 
-        <div className="hero-visual">
+        {/* <div className="hero-visual">
           <div className="hero-tagline">
             Local Services.
             <br />
@@ -169,7 +107,7 @@ function LandingPage({
               <span>👨‍👩‍👧</span>
             </div>
           </div>
-        </div>
+        </div> */}
       </section>
 
       {/* POPULAR SERVICES */}
@@ -238,44 +176,8 @@ function LandingPage({
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="landing-footer">
-        <a href="/" className="footer-logo">
-          <img src={contactLinkWhiteLogo} alt="ContactExpert Logo" />
-        </a>
-
-        <nav className="footer-links">
-          <a href="/">Home</a>
-          <span>|</span>
-          <a href="/categories">Categories</a>
-          <span>|</span>
-          <a href="/register-expert">Register</a>
-          <span>|</span>
-          <a href="/about">About Us</a>
-          <span>|</span>
-          <a href="/contact">Contact Us</a>
-          <span>|</span>
-          <a href="/privacy-policy">Privacy Policy</a>
-          <span>|</span>
-          <a href="/terms">Terms & Conditions</a>
-        </nav>
-
-        <div className="footer-social">
-          <a href="#" aria-label="Facebook">f</a>
-          <a href="#" aria-label="YouTube">▶</a>
-          <a href="#" aria-label="WhatsApp">◉</a>
-          <a href="#" aria-label="LinkedIn">in</a>
-        </div>
-
-        {/* <div className="footer-languages">
-          <span>Available in:</span>
-          <div>
-            <button onClick={() => setLanguage("English")}>English</button>
-            <button onClick={() => setLanguage("हिन्दी")}>हिन्दी</button>
-            <button onClick={() => setLanguage("मराठी")}>मराठी</button>
-          </div>
-        </div> */}
-      </footer>
+      {/* Reusable Footer */}
+      <Footer />
 
     </div>
   );
