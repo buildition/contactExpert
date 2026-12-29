@@ -1,6 +1,3 @@
-
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import "./LandingPage.css";
 import LandingHeader from "../components/LandingHeader";
 import Footer from "../components/Footer";
@@ -44,21 +41,7 @@ function LandingPage({
   onGetStarted,
   onLogin,
 }: LandingPageProps) {
-  const navigate = useNavigate();
-  const [search, setSearch] = useState("");
-  const [location, setLocation] = useState("");
-  // const [language, setLanguage] = useState("English");
 
-  const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    const params = new URLSearchParams({
-      search,
-      location,
-    });
-
-    window.location.href = `/experts?${params.toString()}`;
-  };
 
   const handleServiceClick = (service: string) => {
     window.location.href = `/experts?search=${encodeURIComponent(service)}`;
