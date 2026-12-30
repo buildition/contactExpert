@@ -896,6 +896,8 @@ return (
           "contactrequestownerid",
           "contactdisplay",
           "contactrequeststatus",
+          "isverified",
+          "verifiedbyname",
         ].includes(normalized);
       })}
       editRow={editRow}

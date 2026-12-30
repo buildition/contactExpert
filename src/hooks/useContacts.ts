@@ -24,6 +24,8 @@ const HIDDEN_ADD_FIELDS = [
   "contactrequestownerid",
   "contactdisplay",
   "contactrequeststatus",
+  "isverified",
+  "verifiedbyname",
 ];
 
 const isHiddenAddField = (header: string) =>
