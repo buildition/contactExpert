@@ -114,23 +114,64 @@
 
 @media (max-width: 768px) {
   .contact-us-container {
-    padding: 35px 15px 45px;
+    padding: 25px 14px 35px;
+  }
+
+  .contact-us-heading {
+    margin-bottom: 25px;
   }
 
   .contact-us-heading h1 {
-    font-size: 28px;
+    font-size: 23px;
+    margin-bottom: 8px;
+  }
+
+  .contact-us-heading p {
+    font-size: 12px;
+    line-height: 1.6;
   }
 
   .contact-us-content {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 13px;
   }
 
   .contact-info-card {
-    padding: 28px 20px;
+    padding: 20px 15px;
+    border-radius: 11px;
+  }
+
+  .contact-info-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 21px;
+    margin-bottom: 12px;
+  }
+
+  .contact-info-card h2 {
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+
+  .contact-info-card p,
+  .contact-info-card a {
+    font-size: 12px;
+    line-height: 1.6;
   }
 
   .contact-us-note {
-    padding: 25px 18px;
+    margin-top: 22px;
+    padding: 20px 15px;
+    border-radius: 11px;
+  }
+
+  .contact-us-note h2 {
+    font-size: 17px;
+    margin-bottom: 8px;
+  }
+
+  .contact-us-note p {
+    font-size: 12px;
+    line-height: 1.6;
   }
 }

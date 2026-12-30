@@ -1,74 +1,70 @@
 
 .expert-results-page {
   min-height: 100vh;
+  width: 100%;
   background: #f5f6fa;
   font-family: "Poppins", sans-serif;
+  overflow-x: hidden;
 }
 
-.expert-results-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 15px 6%;
-  background: #fff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-}
-
-.results-logo {
-  font-size: 25px;
-  font-weight: 700;
-  color: #32385d;
-  cursor: pointer;
-}
-
-.results-logo strong {
-  color: #e32629;
-}
-
-.results-login-btn {
-  padding: 10px 24px;
-  background: #32385d;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.expert-results-container {
-  max-width: 1200px;
-  margin: 0 auto;
+/* Search heading section */
+.results-heading {
+  background: linear-gradient(110deg, #e8f1ff, #f9f4fa);
   padding: 35px 20px;
+}
+
+.results-heading-spacing {
+  max-width: 750px;
+  margin: 0 auto;
 }
 
 .results-heading h1 {
   color: #32385d;
-  margin-bottom: 8px;
+  font-size: 30px;
+  font-weight: 700;
+  margin: 0 0 15px;
 }
 
 .results-heading p {
   color: #666;
+  font-size: 14px;
+  margin-top: 14px;
 }
 
-.results-heading-spacing 
-{
-  max-width: 750px;
+.results-search-bar {
+  width: 100%;
+}
+
+/* Main results section */
+.expert-results-container {
+  max-width: 1200px;
   margin: 0 auto;
+  padding: 30px 20px 45px;
 }
 
 .results-search-summary {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 25px 0;
+  gap: 12px;
+  margin: 10px 0 25px;
   color: #555;
+  font-size: 14px;
 }
 
 .results-search-summary button {
   border: none;
   background: transparent;
   color: #32385d;
+  font-family: inherit;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  padding: 8px 0;
+}
+
+.results-search-summary button:hover {
+  color: #e32629;
 }
 
 .public-experts-grid {
@@ -77,12 +73,14 @@
   gap: 20px;
 }
 
+/* Loading and empty states */
 .results-message {
   text-align: center;
   padding: 55px 20px;
   background: #fff;
   border-radius: 12px;
   color: #666;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
 }
 
 .results-message h3 {
@@ -91,12 +89,13 @@
 
 .results-message button {
   margin-top: 12px;
-  padding: 10px 20px;
+  padding: 11px 20px;
   background: #32385d;
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 7px;
   cursor: pointer;
+  font-family: inherit;
 }
 
 .error-message {
@@ -119,32 +118,134 @@
   }
 }
 
-@media (max-width: 600px) {
-  .expert-results-header {
-    padding: 12px 16px;
+/* Tablet */
+@media (max-width: 900px) {
+  .expert-results-container {
+    padding: 25px 18px 40px;
   }
 
-  .results-logo {
+  .public-experts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Mobile app-like layout */
+@media (max-width: 768px) {
+  /* LandingHeader is fixed on mobile.
+     Add space so content starts below it. */
+  .expert-results-page {
+    /* padding-top: 65px; */
+    min-height: 100vh;
+  }
+
+  .results-heading {
+    padding: 24px 16px 22px;
+    border-bottom: 1px solid #e9eaf0;
+  }
+
+  .results-heading-spacing {
+    width: 100%;
+  }
+
+  .results-heading h1 {
+    font-size: 23px;
+    line-height: 1.3;
+    margin-bottom: 15px;
+  }
+
+  .results-heading p {
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 12px 0 0;
+  }
+
+  .results-search-bar {
+    width: 100%;
+  }
+
+  .expert-results-container {
+    padding: 18px 14px 30px;
+  }
+
+  .results-search-summary {
+    margin: 0 0 18px;
+    align-items: center;
+    font-size: 12px;
+  }
+
+  .results-search-summary button {
+    font-size: 13px;
+    padding: 9px 0;
+  }
+
+  /* One expert card per row */
+  .public-experts-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .results-message {
+    padding: 40px 16px;
+    border-radius: 12px;
+  }
+
+  .results-message h3 {
+    font-size: 18px;
+  }
+
+  .results-message p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .results-message button {
+    width: 100%;
+    max-width: 220px;
+    min-height: 44px;
+  }
+}
+
+/* Small mobile devices */
+@media (max-width: 380px) {
+  .results-heading {
+    padding: 20px 12px;
+  }
+
+  .results-heading h1 {
     font-size: 21px;
   }
 
   .expert-results-container {
-    padding: 25px 14px;
+    padding: 15px 10px 25px;
   }
 
   .results-search-summary {
-    gap: 10px;
-    flex-wrap: wrap;
+    font-size: 11px;
   }
 }
+/* Smaller expert card fonts on mobile */
+@media (max-width: 768px) {
+  .public-experts-grid {
+    font-size: 12px;
+  }
 
-.results-heading
-{
-  background : linear-gradient(110deg, #e8f1ff, #f9f4fa)
-}
+  .public-experts-grid h1,
+  .public-experts-grid h2,
+  .public-experts-grid h3 {
+    font-size: 14px;
+    line-height: 1.4;
+  }
 
-.results-heading
-{
-  background : linear-gradient(110deg, #e8f1ff, #f9f4fa);
-  padding: 35px;
+  .public-experts-grid p,
+  .public-experts-grid span,
+  .public-experts-grid label {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .public-experts-grid button {
+    font-size: 11px;
+    padding: 7px 12px;
+  }
 }

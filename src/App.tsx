@@ -1,20 +1,18 @@
 /// <reference types="google.maps" />
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useCallback  } from "react";
 import "./ExcelUserData.css";
 import ExcelData from "./ExcelUserData";
 import { setOptions } from "@googlemaps/js-api-loader";
-import contactExpertLogo from "./assets/images/ContactExpert_Logo.png";
-import Select from "react-select";
 import LandingPage from "./pages/LandingPage";
 import { useNavigate, useLocation } from "react-router-dom";
-import { professionGroups } from "./data/professions";
 import ExpertSearchResults from "./pages/ExpertSearchResults";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Terms from "./pages/Terms";
 import ContactUs from "./pages/ContactUs";
 import AboutUs from "./components/AboutUs";
-
+import Login from "./components/Login";
+import Signup from "./components/Signup";
 
 
 type User = {
@@ -67,9 +65,8 @@ const getStoredUser = (): StoredUser | null => {
 
 function App() {
 
-const API_URL = "https://script.google.com/macros/s/AKfycbxmvsB4QwRMZArmuJGcyKYpNxkLVd1UTF9ytJKjhIzUmzlyYsyn0cAr8_ZiRNE6GZRa/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbzJHZRQcd6PLO3MX4r9vtBD_NVmtgPsu_8SY5AwJLajzhNIz1xy4yAvmgKleC7nPYEYmA/exec";
 
-const locationRef = useRef<HTMLDivElement>(null);
 const [isSignup, setIsSignup] = useState(true);
 const [customProfession, setCustomProfession] = useState("");
 const [isOtherProfession, setIsOtherProfession] = useState(false);
@@ -225,63 +222,7 @@ useEffect(() => {
   };
 }, [loggedIn, user.contact]);
 
-useEffect(() => {
-  // Initialize autocomplete only on the signup form
-  if (loggedIn || !isSignup || !locationRef.current) return;
 
-  let autocomplete:
-    | google.maps.places.PlaceAutocompleteElement
-    | null = null;
-
-  let cancelled = false;
-
-  const initializeAutocomplete = async () => {
-    const { PlaceAutocompleteElement } =
-      (await google.maps.importLibrary(
-        "places"
-      )) as google.maps.PlacesLibrary;
-
-    if (cancelled || !locationRef.current) return;
-
-    autocomplete = new PlaceAutocompleteElement();
-
-    autocomplete.placeholder = "Search your service location...";
-    autocomplete.includedRegionCodes = ["in"];
-
-    autocomplete.addEventListener(
-      "gmp-select",
-      async (event: google.maps.places.PlacePredictionSelectEvent) => {
-        try {
-          const place = event.placePrediction.toPlace();
-
-          await place.fetchFields({
-            fields: ["formattedAddress", "location"],
-          });
-
-          setUser((previous) => ({
-            ...previous,
-            address: place.formattedAddress || "",
-          }));
-        } catch (error) {
-          console.error("Place selection error:", error);
-          setMessage("Unable to fetch the selected location.");
-        }
-      }
-    );
-
-    locationRef.current.replaceChildren(autocomplete);
-  };
-
-  initializeAutocomplete().catch((error) => {
-    console.error("Google Maps initialization error:", error);
-    setMessage("Unable to load Google Maps. Please try again.");
-  });
-
-  return () => {
-    cancelled = true;
-    autocomplete?.remove();
-  };
-}, [loggedIn, isSignup]);
 
 useEffect(() => {
   if (!isSignup || loggedIn) {
@@ -458,18 +399,22 @@ if (contactExists || checkingContact) {
     }
 
     setMessage("Signup successful! Please log in.");
+
     setIsSignup(false);
+    setCustomProfession("");
+    setIsOtherProfession(false);
 
     setUser({
       name: "",
       profession: "",
-      contact: "",
       description: "",
-      // email: "",
+      contact: "",
       address: "",
       password: "",
       sessionToken: "",
     });
+
+    navigate("/login");
     setCustomProfession("");
     setIsOtherProfession(false);
   } catch {
@@ -690,7 +635,46 @@ const handleUpdateUser = async (updatedDetails: {
 };
 
 
+const handleSignupAddressChange = useCallback((address: string) => {
+  setUser((previous) => ({
+    ...previous,
+    address,
+  }));
+}, []);
 
+const handleSignupMessage = useCallback((text: string) => {
+  setMessage(text);
+}, []);
+
+const handleProfessionChange = (value: string) => {
+  setIsOtherProfession(value === "Other (Please Specify)");
+  setCustomProfession("");
+
+  setUser((previous) => ({
+    ...previous,
+    profession:
+      value === "Other (Please Specify)" ? "" : value,
+  }));
+};
+
+const handleSwitchToLogin = () => {
+  setIsSignup(false);
+  setMessage("");
+  setCustomProfession("");
+  setIsOtherProfession(false);
+
+  setUser({
+    name: "",
+    profession: "",
+    description: "",
+    contact: "",
+    address: "",
+    password: "",
+    sessionToken: "",
+  });
+
+  navigate("/login");
+};
 
 
 
@@ -758,183 +742,17 @@ console.log({
   checkingContact,
   isSignupDisabled,
 });
+
+if (!loggedIn && location.pathname === "/login") {
   return (
-    <div className="auth-container">
-
-<form
-  className="auth-form"
-  onSubmit={isSignup ? handleSignup : handleLogin}
->
-  <div className="auth-brand">
-    <img src={contactExpertLogo} alt="Contact Link" className="brand-logo auth-logo" />
-    {/* <p className="brand-tagline">Connect. Share. Grow.</p> */}
-  </div>
-  <h2>{isSignup ? "Create Account" : "Login"}</h2>
-
-  {message && <p className="message">{message}</p>}
-
-  {/* SIGNUP FIELDS */}
-  {isSignup && (
-    <>
-      <label htmlFor="name">Name<span>*</span></label>
-<input
-  id="name"
-  name="name"
-  type="text"
-  placeholder="Enter your name"
-  value={user.name}
-  onChange={handleChange}
-  required
-/>
-
-{(showNameError || nameError) && (
-  <small className="contact-validation error">
-    {nameError || "Name should contain letters only."}
-  </small>
-)}
-
-
-
-<label htmlFor="profession">
-  Profession<span>*</span>
-</label>
-
-
-<Select
-  inputId="profession"
-  name="profession"
-  options={professionGroups}
-  value={
-    isOtherProfession
-      ? {
-          value: "Other (Please Specify)",
-          label: "Other (Please Specify)",
-        }
-      : user.profession
-        ? {
-            value: user.profession,
-            label: user.profession,
-          }
-        : null
-  }
-  onChange={(selectedOption) => {
-    const value = selectedOption?.value || "";
-
-    setIsOtherProfession(value === "Other (Please Specify)");
-    setCustomProfession("");
-
-    setUser((previous) => ({
-      ...previous,
-      profession:
-        value === "Other (Please Specify)" ? "" : value,
-    }));
-  }}
-  placeholder="Search or select your profession..."
-  isSearchable
-  isClearable
-  required
-/>
-
-{isOtherProfession && (
-  <input
-    type="text"
-    placeholder="Add your profession"
-    value={customProfession}
-    onChange={(e) => setCustomProfession(e.target.value)}
-    required
-  />
-)}
-   
-
-  <label htmlFor="description">Description</label>
-<textarea
-  id="description"
-  name="description"
-  placeholder="Enter your description (optional)"
-  value={user.description}
-  onChange={handleChange}
-  maxLength={300}
-  rows={3}
-/>
-
-{user.description.length > 0 && (
-  <small className="character-count">
-    {user.description.length}/300 characters
-  </small>
-)}
-
-  <label>Service Location<span>*</span></label>
-<div ref={locationRef}></div>
- </>
-  )}
-  {/* COMMON CONTACT FIELD */}
-  <label htmlFor="contact">Contact Number<span>*</span></label>
-<input
-  id="contact"
-  name="contact"
-  type="tel"
-  placeholder="Enter 10-digit mobile number"
-  value={user.contact}
-  onChange={handleChange}
-  inputMode="numeric"
-  pattern="[6-9][0-9]{9}"
-  minLength={10}
-  maxLength={10}
-  title="Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9"
-  required
-/>
-{showMobileError && (
-  <small className="contact-validation error">
-    Please enter a valid 10-digit mobile number.
-  </small>
-)}
-
-{isSignup && user.contact.length === 10 && (
-  <small
-    className={
-      contactExists
-        ? "contact-validation error"
-        : contactStatus.includes("available")
-          ? "contact-validation success"
-          : "contact-validation"
-    }
-  >
-    {checkingContact ? "Checking contact number..." : contactStatus}
-  </small>
-)}
-
-  {/* COMMON PASSWORD FIELD */}
-  <label htmlFor="password">Password<span>*</span></label>
-  <input
-    id="password"
-    name="password"
-    type="password"
-    placeholder="Enter password"
-    value={user.password}
-    onChange={handleChange}
-    minLength={8}
-    required
-  />
-
-<button
-  type="submit"
-  disabled={isSignup ? isSignupDisabled : isLoginDisabled}
->
-  {isSignup ? "Sign Up" : "Login"}
-</button>
-
-  <p>
-    {isSignup
-      ? "Already have an account?"
-      : "Don't have an account?"}{" "}
-
-    <button
-      type="button"
-      className="switch-button"
-      onClick={() => {
-        const nextIsSignup = !isSignup;
-
-        setIsSignup(nextIsSignup);
+    <Login
+      contact={user.contact}
+      password={user.password}
+      message={message}
+      isLoginDisabled={isLoginDisabled}
+      onChange={handleChange}
+      onSubmit={handleLogin}
+      onSwitchToSignup={() => {
         setMessage("");
         setCustomProfession("");
         setIsOtherProfession(false);
@@ -949,16 +767,42 @@ console.log({
           sessionToken: "",
         });
 
-        navigate(nextIsSignup ? "/signup" : "/login");
+        navigate("/signup");
       }}
-    >
-      {isSignup ? "Login" : "Sign Up"}
-    </button>
-  </p>
-</form>
-
-    </div>
+    />
   );
+}
+
+
+// SIGNUP FORM - KEEPING YOUR EXISTING FUNCTIONALITY
+if (!loggedIn && location.pathname === "/signup") {
+  return (
+    <Signup
+      user={user}
+      customProfession={customProfession}
+      isOtherProfession={isOtherProfession}
+      message={message}
+      showNameError={showNameError}
+      nameError={nameError}
+      showMobileError={showMobileError}
+      contactExists={contactExists}
+      contactStatus={contactStatus}
+      checkingContact={checkingContact}
+      isSignupDisabled={isSignupDisabled}
+      onChange={handleChange}
+      onCustomProfessionChange={setCustomProfession}
+      onProfessionChange={handleProfessionChange}
+      onAddressChange={handleSignupAddressChange}
+      onMessage={handleSignupMessage}
+      onSubmit={handleSignup}
+      onSwitchToLogin={handleSwitchToLogin}
+    />
+  );
+}
+return <LandingPage
+  onGetStarted={handleGetStarted}
+  onLogin={handleLandingLogin}
+/>;
 }
 
 export default App;

@@ -51,8 +51,8 @@ function ContactUs() {
               <i className="fa-solid fa-envelope">✉️</i>
             </div>
             <h2>Email Address</h2>
-            <a href="mailto:support.expertcontact@gmail.com">
-              support.expertcontact@gmail.com
+            <a href="mailto:support.contactexpert@gmail.com">
+              support.contactexpert@gmail.com
             </a>
           </div>
         </div>
