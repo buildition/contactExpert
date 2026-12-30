@@ -65,7 +65,7 @@ const getStoredUser = (): StoredUser | null => {
 
 function App() {
 
-const API_URL = "https://script.google.com/macros/s/AKfycbzJHZRQcd6PLO3MX4r9vtBD_NVmtgPsu_8SY5AwJLajzhNIz1xy4yAvmgKleC7nPYEYmA/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxmvsB4QwRMZArmuJGcyKYpNxkLVd1UTF9ytJKjhIzUmzlyYsyn0cAr8_ZiRNE6GZRa/exec";
 
 const [isSignup, setIsSignup] = useState(true);
 const [customProfession, setCustomProfession] = useState("");
