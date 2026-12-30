@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import type { ChangeEventHandler, FormEventHandler } from "react";
 import Select from "react-select";
 import { professionGroups } from "../data/professions";
-import contactExpertLogo from "../assets/images/ContactExpert_Logo.png";
+// import contactExpertLogo from "../assets/images/ContactExpert_Logo.png";
 import { useNavigate } from "react-router-dom";
 import LandingHeader from "./LandingHeader";
 import Footer from "./Footer";
