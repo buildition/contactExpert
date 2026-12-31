@@ -4,15 +4,36 @@ import LandingHeader from "../components/LandingHeader";
 import Footer from "../components/Footer";
 import "./ContactUs.css";
 
-function ContactUs() {
+type ContactUsProps = {
+  user?: {
+    name: string;
+    profession: string;
+  };
+  onLogout?: () => void;
+  pendingRequestCount?: number;
+};
+
+function ContactUs({
+  user,
+  onLogout,
+  pendingRequestCount = 0,
+}: ContactUsProps) {
   const navigate = useNavigate();
 
   return (
     <div className="contact-us-page">
-      <LandingHeader
-        onLogin={() => navigate("/login")}
-        activePage="none"
-      />
+        <LandingHeader
+          onLogin={() => navigate("/login")}
+          onGetStarted={() => navigate("/signup")}
+          user={user}
+          onLogout={onLogout}
+          onProfileClick={() => navigate("/profile")}
+          onPrivacyClick={() => navigate("/privacy")}
+          onAcceptedContactsClick={() => navigate("/accepted-contacts")}
+          onNotificationClick={() => navigate("/pending-requests")}
+          pendingRequestCount={pendingRequestCount}
+          activePage="none"
+        />
 
       <main className="contact-us-container">
         <div className="contact-us-heading">

@@ -1,5 +1,6 @@
-import DashboardHeader from "./DashboardHeader";
+import LandingHeader from "./components/LandingHeader";
 import "./ProfilePage.css";
+import Footer from "./components/Footer";
 
 type PrivacySettingsProps = {
   user: {
@@ -39,7 +40,8 @@ function PrivacySettings({
 
   return (
     <div className="contacts-dashboard profile-dashboard">
-      <DashboardHeader
+      <LandingHeader
+        onLogin={() => {}}
         user={user}
         onLogout={onLogout}
         onProfileClick={onProfileClick}
@@ -47,6 +49,7 @@ function PrivacySettings({
         pendingRequestCount={pendingRequestCount}
         onNotificationClick={onNotificationClick}
         onAcceptedContactsClick={onAcceptedContactsClick}
+        activePage="none"
       />
 
       <main className="profile-page">
@@ -105,6 +108,7 @@ function PrivacySettings({
           </label>
         </section>
       </main>
+      <Footer />
     </div>
   );
 }

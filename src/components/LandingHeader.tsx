@@ -1,22 +1,49 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import contactExpertLogo from "../assets/images/ContactExpert_Logo.png";
 import InstallAppButton from "../pages/InstallAppButton";
-import { Link } from "react-router-dom";
 import "./LandingHeader.css";
 
 type LandingHeaderProps = {
   onLogin: () => void;
   onGetStarted?: () => void;
   activePage?: "home" | "none";
+
+  // Logged-in user details
+  user?: {
+    name: string;
+    profession: string;
+  };
+
+  onLogout?: () => void;
+  onProfileClick?: () => void;
+  onPrivacyClick?: () => void;
+  onAcceptedContactsClick?: () => void;
+  onNotificationClick?: () => void;
+  pendingRequestCount?: number;
+  profileLabel?: string;
 };
 
 function LandingHeader({
   onLogin,
   onGetStarted,
   activePage = "home",
+  user,
+  onLogout,
+  onProfileClick,
+  onPrivacyClick,
+  onAcceptedContactsClick,
+  onNotificationClick,
+  pendingRequestCount = 0,
+  profileLabel = "My Profile",
 }: LandingHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const profileDropdownRef = useRef<HTMLDetailsElement>(null);
+  const navigate = useNavigate();
+
+  const isLoggedIn = Boolean(user);
+
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
 
@@ -25,30 +52,189 @@ function LandingHeader({
     };
   }, [menuOpen]);
 
+  // Close profile dropdown when clicking outside
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      const dropdown = profileDropdownRef.current;
+
+      if (dropdown && !dropdown.contains(event.target as Node)) {
+        dropdown.open = false;
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
+
+  const closeMenu = () => setMenuOpen(false);
+
+  const closeDropdown = () => {
+    profileDropdownRef.current?.removeAttribute("open");
+  };
+
   const handleSignup = () => {
-    setMenuOpen(false);
+    closeMenu();
 
     if (onGetStarted) {
       onGetStarted();
     } else {
-      window.location.href = "/signup";
+      navigate("/signup");
     }
   };
 
   const handleLogin = () => {
-    setMenuOpen(false);
+    closeMenu();
     onLogin();
   };
 
-  const closeMenu = () => {
-    setMenuOpen(false);
+  const handleProfileClick = () => {
+    closeDropdown();
+    closeMenu();
+
+    if (onProfileClick) {
+      onProfileClick();
+    } else {
+      navigate("/profile");
+    }
   };
+
+  const handlePrivacyClick = () => {
+    closeDropdown();
+    closeMenu();
+
+    if (onPrivacyClick) {
+      onPrivacyClick();
+    } else {
+      navigate("/privacy");
+    }
+  };
+
+  const handleAcceptedContactsClick = () => {
+    closeDropdown();
+    closeMenu();
+
+    if (onAcceptedContactsClick) {
+      onAcceptedContactsClick();
+    } else {
+      navigate("/accepted-contacts");
+    }
+  };
+
+  const profession =
+    user?.profession?.replace(/_/g, " ") || "Member";
+
+  const renderLoggedInActions = () => (
+    <div className="landing-user-actions">
+
+      <button
+        type="button"
+        className="landing-notification-btn"
+        onClick={() => {
+          closeMenu();
+          onNotificationClick?.();
+        }}
+        title="Pending Contact Requests"
+        aria-label="Pending contact requests"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="23"
+          height="23"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+          <path d="M10 21h4" />
+        </svg>
+
+        {pendingRequestCount > 0 && (
+          <span className="landing-notification-count">
+            {pendingRequestCount > 99 ? "99+" : pendingRequestCount}
+          </span>
+        )}
+      </button>
+
+      <details
+        className="landing-profile-dropdown"
+        ref={profileDropdownRef}
+      >
+        <summary
+          className="landing-profile-trigger"
+          aria-label="Open profile menu"
+        >
+          <span className="landing-user-avatar">
+            {user?.name?.charAt(0).toUpperCase() || "U"}
+          </span>
+          <span className="landing-profile-arrow">⋮</span>
+        </summary>
+
+        <div className="landing-profile-card">
+          <div className="landing-profile-heading">
+            <span className="landing-user-avatar large">
+              {user?.name?.charAt(0).toUpperCase() || "U"}
+            </span>
+
+            <div className="landing-profile-user-info">
+              <h3>{user?.name || "User"}</h3>
+              <span>{profession}</span>
+            </div>
+          </div>
+
+          <div className="landing-profile-options">
+            <button
+              type="button"
+              onClick={handleProfileClick}
+            >
+              <span>{profileLabel}</span>
+              <span>›</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handlePrivacyClick}
+            >
+              <span>Privacy Setting</span>
+              <span>›</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleAcceptedContactsClick}
+            >
+              <span>View Accepted Contacts</span>
+              <span>›</span>
+            </button>
+          </div>
+
+          <hr />
+
+          <button
+            type="button"
+            className="landing-profile-logout"
+            onClick={() => {
+              closeDropdown();
+              closeMenu();
+              onLogout?.();
+            }}
+          >
+            ↪ Logout
+          </button>
+        </div>
+      </details>
+    </div>
+  );
 
   return (
     <>
       <header className="landing-header">
 
-        {/* Mobile hamburger button */}
         <button
           type="button"
           className="mobile-menu-btn"
@@ -61,15 +247,17 @@ function LandingHeader({
           <span></span>
         </button>
 
-        {/* Logo */}
-        <Link to="/" className="landing-logo" onClick={closeMenu}>
+        <Link
+          to={isLoggedIn ? "/dashboard" : "/"}
+          className="landing-logo"
+          onClick={closeMenu}
+        >
           <img src={contactExpertLogo} alt="ContactExpert Logo" />
         </Link>
 
-        {/* Desktop navigation */}
         <nav className="landing-nav">
           <Link
-            to="/"
+            to={isLoggedIn ? "/dashboard" : "/"}
             className={activePage === "home" ? "active-nav" : ""}
           >
             Home
@@ -78,46 +266,45 @@ function LandingHeader({
           <Link to="/contact">Contact Us</Link>
         </nav>
 
-        {/* Desktop actions */}
-        <div className="landing-header-actions">
-          <button
-            type="button"
-            className="login-btn"
-            onClick={onLogin}
-          >
-            Login
-          </button>
+        {/* Logged-out actions */}
+        {!isLoggedIn && (
+          <div className="landing-header-actions">
+            <button
+              type="button"
+              className="login-btn"
+              onClick={onLogin}
+            >
+              Login
+            </button>
 
-          <button
-            type="button"
-            className="signup-btn"
-            onClick={handleSignup}
-          >
-            Sign Up
-          </button>
-        </div>
+            <button
+              type="button"
+              className="signup-btn"
+              onClick={handleSignup}
+            >
+              Sign Up
+            </button>
+          </div>
+        )}
 
-        {/* Desktop download button */}
+        {/* Logged-in actions */}
+        {isLoggedIn && renderLoggedInActions()}
+
+        {/* Download App button - visible for all users */}
         <div className="hero-actions">
           <InstallAppButton />
         </div>
       </header>
 
-      {/* Mobile drawer overlay */}
       <div
         className={`mobile-menu-overlay ${menuOpen ? "show" : ""}`}
         onClick={closeMenu}
         aria-hidden={!menuOpen}
       />
 
-      {/* Mobile left drawer */}
       <aside className={`mobile-menu-drawer ${menuOpen ? "open" : ""}`}>
-
         <div className="mobile-drawer-header">
-          <img
-            src={contactExpertLogo}
-            alt="ContactExpert"
-          />
+          <img src={contactExpertLogo} alt="ContactExpert" />
 
           <button
             type="button"
@@ -130,9 +317,8 @@ function LandingHeader({
         </div>
 
         <nav className="mobile-drawer-nav">
-
           <Link
-            to="/"
+            to={isLoggedIn ? "/dashboard" : "/"}
             className={activePage === "home" ? "active" : ""}
             onClick={closeMenu}
           >
@@ -147,36 +333,82 @@ function LandingHeader({
             Contact Us
           </Link>
 
+          <Link to="/privacy-policy" onClick={closeMenu}>
+            Privacy Policy
+          </Link>
+
+          <Link to="/terms" onClick={closeMenu}>
+            Terms &amp; Conditions
+          </Link>
         </nav>
 
-        <div className="mobile-drawer-actions">
+        {!isLoggedIn && (
+          <div className="mobile-drawer-actions">
+            <button
+              type="button"
+              className="drawer-login-btn"
+              onClick={handleLogin}
+            >
+              Login
+            </button>
 
-          <button
-            type="button"
-            className="drawer-login-btn"
-            onClick={handleLogin}
-          >
-            Login
-          </button>
+            <button
+              type="button"
+              className="drawer-signup-btn"
+              onClick={handleSignup}
+            >
+              Sign Up
+            </button>
+          </div>
+        )}
 
-          <button
-            type="button"
-            className="drawer-signup-btn"
-            onClick={handleSignup}
-          >
-            Sign Up
-          </button>
-
-        </div>
-
+        {/* Download App - visible for all users */}
         <div className="mobile-drawer-download">
           <InstallAppButton />
         </div>
 
+        {isLoggedIn && (
+          <div className="mobile-drawer-actions">
+            <button
+              type="button"
+              className="drawer-login-btn"
+              onClick={handleProfileClick}
+            >
+              My Profile
+            </button>
+
+            <button
+              type="button"
+              className="drawer-login-btn"
+              onClick={handlePrivacyClick}
+            >
+              Privacy Setting
+            </button>
+
+            <button
+              type="button"
+              className="drawer-login-btn"
+              onClick={handleAcceptedContactsClick}
+            >
+              View Accepted Contacts
+            </button>
+
+            <button
+              type="button"
+              className="drawer-login-btn"
+              onClick={() => {
+                closeMenu();
+                onLogout?.();
+              }}
+            >
+              Logout
+            </button>
+          </div>
+        )}
+
         <div className="mobile-drawer-footer">
           Local Services. Just a Click Away!
         </div>
-
       </aside>
     </>
   );

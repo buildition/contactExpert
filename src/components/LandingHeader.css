@@ -239,7 +239,20 @@
   font-size: 11px;
   text-align: left;
 }
-
+.landing-profile-dropdown {
+    cursor: pointer;
+    align-items: center;
+    display: flex;
+    background: rgb(255, 255, 255);
+    border-width: 1px;
+    border-style: solid;
+    border-color: rgb(225, 230, 240);
+    border-image: none;
+    border-radius: 8px;
+    gap: 10px;
+    padding: 5px 9px;
+    list-style: none;
+}
 /* =====================================
    TABLET
 ===================================== */
@@ -341,5 +354,208 @@
 
   .mobile-drawer-header img {
     width: 125px;
+  }
+}
+
+/* =====================================
+   LOGGED-IN HEADER ACTIONS
+===================================== */
+
+.landing-user-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.landing-notification-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #32385d;
+  cursor: pointer;
+}
+
+.landing-notification-btn:hover {
+  background: #f0f1f5;
+}
+
+.landing-notification-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 50px;
+  background: #e32629;
+  color: white;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.landing-profile-dropdown {
+  position: relative;
+}
+
+.landing-profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.landing-profile-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.landing-user-avatar {
+  width: 37px;
+  height: 37px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #32385d;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.landing-user-avatar.large {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+}
+
+.landing-profile-arrow {
+  color: #32385d;
+  font-size: 21px;
+}
+
+.landing-profile-card {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 260px;
+  padding: 16px;
+  background: white;
+  border: 1px solid #e8eaf0;
+  border-radius: 12px;
+  box-shadow: 0 5px 22px rgba(16, 43, 89, 0.15);
+  z-index: 1100;
+}
+
+.landing-profile-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.landing-profile-user-info {
+  min-width: 0;
+}
+
+.landing-profile-user-info h3 {
+  margin: 0 0 4px;
+  color: #263957;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.landing-profile-user-info span {
+  color: #7b8494;
+  font-size: 12px;
+}
+
+.landing-profile-options {
+  display: flex;
+  flex-direction: column;
+  padding-top: 8px;
+}
+
+.landing-profile-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 11px 5px;
+  border: none;
+  background: transparent;
+  color: #263957;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.landing-profile-options button:hover {
+  color: #0755a7;
+  background: #f7f9fc;
+}
+
+.landing-profile-options button span:last-child {
+  font-size: 19px;
+}
+
+.landing-profile-card hr {
+  border: 0;
+  border-top: 1px solid #eeeeee;
+}
+
+.landing-profile-logout {
+  width: 100%;
+  padding: 10px 5px;
+  border: none;
+  background: transparent;
+  color: #e32629;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Mobile logged-in actions */
+
+@media (max-width: 768px) {
+  .landing-user-actions {
+    margin-left: auto;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .landing-notification-btn {
+    width: 35px;
+    height: 35px;
+  }
+
+  .landing-user-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+
+  .landing-profile-arrow {
+    font-size: 18px;
+  }
+
+  .landing-profile-card {
+    position: fixed;
+    top: 62px;
+    right: 10px;
+    width: min(260px, calc(100vw - 30px));
   }
 }

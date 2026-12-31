@@ -1,18 +1,38 @@
-
 import { useNavigate } from "react-router-dom";
 import LandingHeader from "../components/LandingHeader";
 import Footer from "../components/Footer";
 import "./AboutUs.css";
 
-function AboutUs() {
+type AboutUsProps = {
+  user?: {
+    name: string;
+    profession: string;
+  };
+  onLogout?: () => void;
+  pendingRequestCount?: number;
+};
+
+function AboutUs({
+  user,
+  onLogout,
+  pendingRequestCount = 0,
+}: AboutUsProps) {
   const navigate = useNavigate();
 
   return (
     <div className="about-us-page">
-      <LandingHeader
-        onLogin={() => navigate("/login")}
-        activePage="none"
-      />
+        <LandingHeader
+          onLogin={() => navigate("/login")}
+          onGetStarted={() => navigate("/signup")}
+          user={user}
+          onLogout={onLogout}
+          onProfileClick={() => navigate("/profile")}
+          onPrivacyClick={() => navigate("/privacy")}
+          onAcceptedContactsClick={() => navigate("/accepted-contacts")}
+          onNotificationClick={() => navigate("/pending-requests")}
+          pendingRequestCount={pendingRequestCount}
+          activePage="none"
+        />
 
       <main>
         {/* About Hero */}

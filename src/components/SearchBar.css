@@ -59,3 +59,117 @@
 .signup-btn:hover {
   background: #d96500;
 }
+
+/* Mobile app-style search bar */
+@media (max-width: 600px) {
+  .hero-search {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #e8edf5;
+    border-radius: 18px;
+    box-shadow: 0 6px 22px rgba(16, 43, 89, 0.09);
+  }
+
+  .search-input-group,
+  .location-input-group {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    background: #f7f9fc;
+    border: 1px solid #e4e9f1;
+    border-radius: 12px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-input-group:focus-within,
+  .location-input-group:focus-within {
+    background: #ffffff;
+    border-color: #315c9c;
+    box-shadow: 0 0 0 3px rgba(49, 92, 156, 0.08);
+  }
+
+  .search-input-group input,
+  .location-input-group input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 14px;
+    color: #102b59;
+    box-sizing: border-box;
+  }
+
+  .search-input-group input::placeholder,
+  .location-input-group input::placeholder {
+    font-size: 13px;
+    color: #8791a1;
+    opacity: 1;
+  }
+
+  .location-input-group span {
+    flex-shrink: 0;
+    font-size: 20px;
+  }
+
+  .search-btn {
+    width: 100%;
+    min-height: 50px;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 12px;
+    background: #ef7900;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(239, 121, 0, 0.18);
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .search-btn:active {
+    transform: scale(0.98);
+  }
+}
+
+/* Extra small phones */
+@media (max-width: 380px) {
+  .hero-search {
+    padding: 12px;
+    gap: 10px;
+    border-radius: 15px;
+  }
+
+  .search-input-group,
+  .location-input-group {
+    min-height: 47px;
+    padding: 0 11px;
+  }
+
+  .search-input-group input,
+  .location-input-group input {
+    height: 45px;
+    font-size: 13px;
+  }
+
+  .search-btn {
+    min-height: 46px;
+    font-size: 14px;
+  }
+}

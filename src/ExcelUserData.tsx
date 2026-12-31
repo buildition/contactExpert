@@ -1,9 +1,9 @@
-import { useState, useRef, useEffect, useCallback  } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import "./App.css";
 import ProfilePage from "./ProfilePage";
 import "./ProfilePage.css";
-import DashboardHeader from "./DashboardHeader";
+import LandingHeader from "./components/LandingHeader";
 import PrivacySettings from "./PrivacySettings";
 import DashboardWelcome from "./components/DashboardWelcome";
 import DashboardToolbar from "./components/DashboardToolbar";
@@ -24,7 +24,9 @@ import AcceptedContactRequests from "./components/AcceptedContactRequests";
 import ExpertPeoplePopup from "./components/ExpertPeoplePopup";
 import { removeAcceptedContact } from "./services/contactApi";
 import contactExpertLogo from "./assets/images/ContactExpert_Logo.png";
-
+import Footer from "./components/Footer";
+import AboutUs from "./components/AboutUs";
+import ContactUs from "./pages/ContactUs";
 
 type ExcelDataProps = {
   user: {
@@ -60,872 +62,879 @@ function ExcelData({
   isContactVisible,
   onVisibilityChange,
 }: ExcelDataProps) {
-
   const navigate = useNavigate();
   const location = useLocation();
 
   const userContact = user.contact;
 
   const {
-  rows,
-  loading,
-  error,
-  setError,
-  headers,
-  editingIndex,
-  editRow,
-  isAdding,
-  saving,
-  showAddPopup,
-  duplicateContact,
-  nameError,
-  contactError,
-  handleAdd,
-  handleEdit,
-  handleChange,
-  handleSave,
-  handleCancel,
-  handleDelete,
-  isRequiredField,
-  isFormValid,
-  isContactHeader,
-  isNameHeader,
-  getRowContact,
-  isAddedByCurrentUser,
-  refreshContacts,
-} = useContacts({
-  apiUrl: API_URL,
-  userContact: user.contact,
-  userName: user.name,
-  sessionToken: user.sessionToken,
-});
+    rows,
+    loading,
+    error,
+    setError,
+    headers,
+    editingIndex,
+    editRow,
+    isAdding,
+    saving,
+    showAddPopup,
+    duplicateContact,
+    nameError,
+    contactError,
+    handleAdd,
+    handleEdit,
+    handleChange,
+    handleSave,
+    handleCancel,
+    handleDelete,
+    isRequiredField,
+    isFormValid,
+    isContactHeader,
+    isNameHeader,
+    getRowContact,
+    isAddedByCurrentUser,
+    refreshContacts,
+  } = useContacts({
+    apiUrl: API_URL,
+    userContact: user.contact,
+    userName: user.name,
+    sessionToken: user.sessionToken,
+  });
 
   const [filterType, setFilterType] = useState<"my" | "expert" | "all">("my");
-
 
   const [searchProfession, setSearchProfession] = useState("");
   const editProfileLocationRef = useRef<HTMLDivElement>(null);
   const [privacyLoading, setPrivacyLoading] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
-  const [requestingOwnerId, setRequestingOwnerId] =
-  useState<string | null>(null);
+  const [requestingOwnerId, setRequestingOwnerId] = useState<string | null>(
+    null,
+  );
 
-const {
-  expertContactIds,
-  registeredPersonCount,
-  expertCounts,
-  handleExpertBadgeClick,
-  addToExpertList,
-  removeFromExpertList,
+  const {
+    expertContactIds,
+    registeredPersonCount,
+    expertCounts,
+    handleExpertBadgeClick,
+    addToExpertList,
+    removeFromExpertList,
 
-  // Expert popup state
-  showExpertPopup,
-  setShowExpertPopup,
-  selectedExpertName,
-  expertPeople,
-  expertPeopleLoading,
-} = useExpertList({
-  apiUrl: API_URL,
-  userContact,
-  sessionToken: user.sessionToken,
-  rows,
-  getRowContact,
-});
+    // Expert popup state
+    showExpertPopup,
+    setShowExpertPopup,
+    selectedExpertName,
+    expertPeople,
+    expertPeopleLoading,
+  } = useExpertList({
+    apiUrl: API_URL,
+    userContact,
+    sessionToken: user.sessionToken,
+    rows,
+    getRowContact,
+  });
 
-const [pendingRequests, setPendingRequests] = useState<
-  PendingContactRequest[]
->([]);
+  const [pendingRequests, setPendingRequests] = useState<
+    PendingContactRequest[]
+  >([]);
 
-const [acceptedRequests, setAcceptedRequests] = useState<
-  AcceptedContactRequest[]
->([]);
+  const [acceptedRequests, setAcceptedRequests] = useState<
+    AcceptedContactRequest[]
+  >([]);
 
-const [acceptedLoading, setAcceptedLoading] = useState(false);
-const [acceptedError, setAcceptedError] = useState("");
+  const [acceptedLoading, setAcceptedLoading] = useState(false);
+  const [acceptedError, setAcceptedError] = useState("");
 
-const loadAcceptedRequests = useCallback(async () => {
-  if (!user.sessionToken) return;
+  const loadAcceptedRequests = useCallback(async () => {
+    if (!user.sessionToken) return;
 
-  try {
-    setAcceptedLoading(true);
-    setAcceptedError("");
+    try {
+      setAcceptedLoading(true);
+      setAcceptedError("");
 
-    const requests = await getAcceptedContactRequests(
-      API_URL,
-      user.sessionToken
-    );
+      const requests = await getAcceptedContactRequests(
+        API_URL,
+        user.sessionToken,
+      );
 
-    setAcceptedRequests(requests);
-  } catch (error) {
-    console.error("Unable to load accepted contacts:", error);
+      setAcceptedRequests(requests);
+    } catch (error) {
+      console.error("Unable to load accepted contacts:", error);
 
-    setAcceptedError(
-      error instanceof Error
-        ? error.message
-        : "Unable to load accepted contacts."
-    );
-  } finally {
-    setAcceptedLoading(false);
-  }
-}, [user.sessionToken]);
+      setAcceptedError(
+        error instanceof Error
+          ? error.message
+          : "Unable to load accepted contacts.",
+      );
+    } finally {
+      setAcceptedLoading(false);
+    }
+  }, [user.sessionToken]);
 
-const handleRemoveAcceptedContact = async (requestId: string) => {
-  try {
-    const result = await removeAcceptedContact(
-      API_URL,
-      user.sessionToken,
-      requestId
-    );
+  const handleRemoveAcceptedContact = async (requestId: string) => {
+    try {
+      const result = await removeAcceptedContact(
+        API_URL,
+        user.sessionToken,
+        requestId,
+      );
 
-    alert(result.message || "Contact access removed successfully.");
+      alert(result.message || "Contact access removed successfully.");
 
-    // Reload accepted contacts and dashboard contact visibility.
-    await Promise.all([
-      loadAcceptedRequests(),
-      refreshContacts(),
-    ]);
-  } catch (error) {
-    alert(
-      error instanceof Error
-        ? error.message
-        : "Unable to remove contact."
-    );
-  }
-};
-
-const loadPendingRequests = async () => {
-  if (!user.sessionToken) return;
-
-  try {
-
-    const requests = await getPendingContactRequests(
-      API_URL,
-      user.sessionToken
-    );
-
-    setPendingRequests(requests);
-  } catch (error) {
-    console.error("Unable to load pending contact requests:", error);
-  } finally {
-
-  }
-};
-
-
-// 1. Refresh contact statuses every 10 seconds.
-useEffect(() => {
-  if (!user.sessionToken) return;
-
-  const intervalId = window.setInterval(() => {
-    refreshContacts().catch((error) => {
-      console.error("Unable to refresh contacts:", error);
-    });
-  }, 10000);
-
-  return () => {
-    window.clearInterval(intervalId);
+      // Reload accepted contacts and dashboard contact visibility.
+      await Promise.all([loadAcceptedRequests(), refreshContacts()]);
+    } catch (error) {
+      alert(
+        error instanceof Error ? error.message : "Unable to remove contact.",
+      );
+    }
   };
-}, [user.sessionToken, refreshContacts]);
 
-// 2. Refresh incoming contact requests every 15 seconds.
-useEffect(() => {
-  if (!user.sessionToken) return;
+  const loadPendingRequests = async () => {
+    if (!user.sessionToken) return;
 
-  const fetchRequests = async () => {
     try {
       const requests = await getPendingContactRequests(
         API_URL,
-        user.sessionToken
+        user.sessionToken,
       );
 
       setPendingRequests(requests);
     } catch (error) {
-      console.error("Unable to fetch pending requests:", error);
+      console.error("Unable to load pending contact requests:", error);
+    } finally {
     }
   };
 
-  // Fetch immediately when dashboard opens.
-  fetchRequests();
+  // 1. Refresh contact statuses every 10 seconds.
+  useEffect(() => {
+    if (!user.sessionToken) return;
 
-  const intervalId = window.setInterval(fetchRequests, 15000);
+    const intervalId = window.setInterval(() => {
+      refreshContacts().catch((error) => {
+        console.error("Unable to refresh contacts:", error);
+      });
+    }, 10000);
 
-  return () => {
-    window.clearInterval(intervalId);
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [user.sessionToken, refreshContacts]);
+
+  // 2. Refresh incoming contact requests every 15 seconds.
+  useEffect(() => {
+    if (!user.sessionToken) return;
+
+    const fetchRequests = async () => {
+      try {
+        const requests = await getPendingContactRequests(
+          API_URL,
+          user.sessionToken,
+        );
+
+        setPendingRequests(requests);
+      } catch (error) {
+        console.error("Unable to fetch pending requests:", error);
+      }
+    };
+
+    // Fetch immediately when dashboard opens.
+    fetchRequests();
+
+    const intervalId = window.setInterval(fetchRequests, 15000);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [user.sessionToken]);
+
+  useEffect(() => {
+    if (location.pathname === "/accepted-contacts") {
+      loadAcceptedRequests();
+    }
+  }, [location.pathname, loadAcceptedRequests]);
+
+  const handleVisibilityChange = async (visible: boolean) => {
+    setPrivacyLoading(true);
+
+    try {
+      await onVisibilityChange(visible);
+    } catch (error) {
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Unable to update privacy settings.",
+      );
+    } finally {
+      setPrivacyLoading(false);
+    }
   };
-}, [user.sessionToken]);
 
-useEffect(() => {
-  if (location.pathname === "/accepted-contacts") {
-    loadAcceptedRequests();
-  }
-}, [location.pathname, loadAcceptedRequests]);
+  const maskContactNumber = (contact: string) => {
+    const number = String(contact || "").replace(/\D/g, "");
 
+    if (number.length <= 4) return number;
 
-const handleVisibilityChange = async (visible: boolean) => {
-  setPrivacyLoading(true);
+    return "*".repeat(number.length - 4) + number.slice(-4);
+  };
 
-  try {
-    await onVisibilityChange(visible);
-  } catch (error) {
-    alert(
-      error instanceof Error
-        ? error.message
-        : "Unable to update privacy settings."
-    );
-  } finally {
-    setPrivacyLoading(false);
-  }
-};
+  const handleRequestContact = async (row: RowData) => {
+    const ownerPublicId = String(row.ContactRequestOwnerId || "");
 
-const maskContactNumber = (contact: string) => {
-  const number = String(contact || "").replace(/\D/g, "");
+    if (!ownerPublicId) {
+      alert("Unable to identify this contact's owner.");
+      return;
+    }
 
-  if (number.length <= 4) return number;
+    if (!user.sessionToken) {
+      alert("Your login session has expired. Please log in again.");
+      return;
+    }
 
-  return "*".repeat(number.length - 4) + number.slice(-4);
-};
+    try {
+      setRequestingOwnerId(ownerPublicId);
 
+      const result = await sendContactRequest(
+        API_URL,
+        user.sessionToken,
+        ownerPublicId,
+      );
 
-const handleRequestContact = async (row: RowData) => {
-  const ownerPublicId = String(
-    row.ContactRequestOwnerId || ""
-  );
+      if (!result.success) {
+        throw new Error(result.message || "Unable to send contact request.");
+      }
 
-  if (!ownerPublicId) {
-    alert("Unable to identify this contact's owner.");
-    return;
-  }
+      // Reload contacts to get the latest request status.
+      await refreshContacts();
 
-  if (!user.sessionToken) {
-    alert("Your login session has expired. Please log in again.");
-    return;
-  }
+      alert("Contact number request sent successfully.");
+    } catch (error) {
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Unable to send contact request. Please try again.",
+      );
+    } finally {
+      setRequestingOwnerId(null);
+    }
+  };
+  const getDisplayContact = (row: RowData) => {
+    // Backend controls whether the full number is authorized.
+    if (row.ContactDisplay !== undefined) {
+      return String(row.ContactDisplay || "");
+    }
 
-  try {
-    setRequestingOwnerId(ownerPublicId);
+    return maskContactNumber(String(row.Contact || row.contact || ""));
+  };
 
-    const result = await sendContactRequest(
-      API_URL,
-      user.sessionToken,
-      ownerPublicId
-    );
+  const [editProfile, setEditProfile] = useState({
+    name: user.name || "",
+    profession: user.profession || "",
+    description: user.description || "",
+    contact: user.contact || "",
+    address: user.address || "",
+  });
 
-    if (!result.success) {
-      throw new Error(
-        result.message || "Unable to send contact request."
+  useGooglePlaces({
+    enabled: showEditProfile,
+    containerRef: editProfileLocationRef,
+    onPlaceSelected: (address) => {
+      setEditProfile((prev) => ({
+        ...prev,
+        address,
+      }));
+    },
+  });
+
+  const [profileNameError, setProfileNameError] = useState("");
+  const [profileContactError, setProfileContactError] = useState("");
+  const [profileError, setProfileError] = useState("");
+
+  const handleProfileChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
+  ) => {
+    const { name } = e.target;
+    let { value } = e.target;
+
+    if (name === "name") {
+      if (value.length > 50) {
+        setProfileNameError("Name cannot exceed 50 characters.");
+        return;
+      }
+
+      setProfileNameError(
+        value.length > 0 && !/^[A-Za-z\s]+$/.test(value)
+          ? "Name should contain letters only."
+          : "",
       );
     }
 
-    // Reload contacts to get the latest request status.
-    await refreshContacts();
+    if (name === "contact") {
+      value = value.replace(/\D/g, "").slice(0, 10);
 
-    alert("Contact number request sent successfully.");
-  } catch (error) {
-    alert(
-      error instanceof Error
-        ? error.message
-        : "Unable to send contact request. Please try again."
-    );
-  } finally {
-    setRequestingOwnerId(null);
-  }
-};
-const getDisplayContact = (row: RowData) => {
-  // Backend controls whether the full number is authorized.
-  if (row.ContactDisplay !== undefined) {
-    return String(row.ContactDisplay || "");
-  }
+      if (value.length > 0 && value.length < 10) {
+        setProfileContactError("Please enter a valid 10-digit mobile number.");
+      } else if (value.length === 10 && !/^[6-9]\d{9}$/.test(value)) {
+        setProfileContactError("Mobile number must start with 6, 7, 8, or 9.");
+      } else {
+        setProfileContactError("");
+      }
+    }
 
-  return maskContactNumber(
-    String(row.Contact || row.contact || "")
-  );
-};
-  
-
-const [editProfile, setEditProfile] = useState({
-  name: user.name || "",
-  profession: user.profession || "",
-  description: user.description || "",
-  contact: user.contact || "",
-  address: user.address || "",
-});
-
-useGooglePlaces({
-  enabled: showEditProfile,
-  containerRef: editProfileLocationRef,
-  onPlaceSelected: (address) => {
     setEditProfile((prev) => ({
       ...prev,
-      address,
+      [name]: value,
     }));
-  },
-});
+  };
 
-const [profileNameError, setProfileNameError] = useState("");
-const [profileContactError, setProfileContactError] = useState("");
-const [profileError, setProfileError] = useState("");
+  const handleSaveProfile = async (professionOverride?: string) => {
+    setProfileError("");
 
-const handleProfileChange = (
-  e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-) => {
-  const { name } = e.target;
-  let { value } = e.target;
+    const enteredName = editProfile.name.trim();
+    const enteredContact = editProfile.contact.trim();
+    const professionToSave = professionOverride ?? editProfile.profession;
 
-  if (name === "name") {
-    if (value.length > 50) {
+    if (!enteredName) {
+      setProfileNameError("Name is required.");
+      return;
+    }
+
+    if (!/^[A-Za-z\s]+$/.test(enteredName)) {
+      setProfileNameError("Name should contain letters only.");
+      return;
+    }
+
+    if (enteredName.length > 50) {
       setProfileNameError("Name cannot exceed 50 characters.");
       return;
     }
 
-    setProfileNameError(
-      value.length > 0 && !/^[A-Za-z\s]+$/.test(value)
-        ? "Name should contain letters only."
-        : ""
-    );
-  }
+    if (!professionToSave.trim()) {
+      setProfileError("Please enter or select your profession.");
+      return;
+    }
 
-  if (name === "contact") {
-    value = value.replace(/\D/g, "").slice(0, 10);
-
-    if (value.length > 0 && value.length < 10) {
-      setProfileContactError("Please enter a valid 10-digit mobile number.");
-    } else if (
-      value.length === 10 &&
-      !/^[6-9]\d{9}$/.test(value)
-    ) {
+    if (!/^[6-9]\d{9}$/.test(enteredContact)) {
       setProfileContactError(
-        "Mobile number must start with 6, 7, 8, or 9."
+        "Please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9.",
       );
-    } else {
-      setProfileContactError("");
-    }
-  }
-
-  setEditProfile((prev) => ({
-    ...prev,
-    [name]: value,
-  }));
-};
-
-const handleSaveProfile = async (professionOverride?: string) => {
-  setProfileError("");
-
-  const enteredName = editProfile.name.trim();
-  const enteredContact = editProfile.contact.trim();
-  const professionToSave =
-    professionOverride ?? editProfile.profession;
-
-  if (!enteredName) {
-    setProfileNameError("Name is required.");
-    return;
-  }
-
-  if (!/^[A-Za-z\s]+$/.test(enteredName)) {
-    setProfileNameError("Name should contain letters only.");
-    return;
-  }
-
-  if (enteredName.length > 50) {
-    setProfileNameError("Name cannot exceed 50 characters.");
-    return;
-  }
-
-  if (!professionToSave.trim()) {
-    setProfileError("Please enter or select your profession.");
-    return;
-  }
-
-  if (!/^[6-9]\d{9}$/.test(enteredContact)) {
-    setProfileContactError(
-      "Please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9."
-    );
-    return;
-  }
-
-  if (!editProfile.address.trim()) {
-    setProfileError("Please select your service location.");
-    return;
-  }
-
-  if (editProfile.description.length > 300) {
-    setProfileError("Description cannot exceed 300 characters.");
-    return;
-  }
-
-  try {
-    await onUpdateUser({
-      name: enteredName,
-      profession: professionToSave.trim(),
-      description: editProfile.description,
-      contact: enteredContact,
-      address: editProfile.address,
-    });
-
-    setEditProfile((prev) => ({
-      ...prev,
-      profession: professionToSave.trim(),
-    }));
-
-    setShowEditProfile(false);
-    setError("");
-  } catch (error) {
-    setProfileError(
-      error instanceof Error
-        ? error.message
-        : "Unable to update profile."
-    );
-  }
-};
-
-
-const handleDeleteAccount = async () => {
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "deleteAccount",
-        sessionToken: user.sessionToken,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error("Unable to delete account.");
+      return;
     }
 
-    const result = await response.json();
-
-    if (!result.success) {
-      throw new Error(result.message || "Account deletion failed.");
+    if (!editProfile.address.trim()) {
+      setProfileError("Please select your service location.");
+      return;
     }
 
-    // Logout after successful account deletion
-    onLogout();
-  } catch (error) {
-    throw error instanceof Error
-      ? error
-      : new Error("Unable to delete account. Please try again.");
-  }
-};
+    if (editProfile.description.length > 300) {
+      setProfileError("Description cannot exceed 300 characters.");
+      return;
+    }
 
+    try {
+      await onUpdateUser({
+        name: enteredName,
+        profession: professionToSave.trim(),
+        description: editProfile.description,
+        contact: enteredContact,
+        address: editProfile.address,
+      });
 
-const getCityState = (address: string) => {
-  if (!address) return "";
+      setEditProfile((prev) => ({
+        ...prev,
+        profession: professionToSave.trim(),
+      }));
 
-  const parts = address.split(",").map((item) => item.trim());
-
-  // Return only the city name (second-last part)
-  return parts.length >= 2 ? parts[parts.length - 3] : parts[0];
-};
-
-
-
-// Check whether this contact has registered an account.
-
-const isVerifiedContact = (row: RowData) => {
-  return row.IsVerified === true ||
-    String(row.IsVerified).toLowerCase() === "true";
-};
-
-const getVerifiedByName = (row: RowData) => {
-  return String(row.VerifiedByName || "");
-};
-
-
-const filteredRows = rows
-  .map((row, originalIndex) => ({ row, originalIndex }))
-  .filter(({ row }) => {
-    // My Contacts / All Contacts filter
-if (filterType === "my" && !isAddedByCurrentUser(row)) {
-  return false;
-}
-
-    // Expert List filter
-    if (filterType === "expert") {
-      const contact = getRowContact(row);
-
-      if (!expertContactIds.includes(contact)) return false;
-}
-
-    // Profession filter
-    if (searchProfession) {
-      const professionHeader = Object.keys(row).find(
-        (header) => header.trim().toLowerCase() === "profession"
+      setShowEditProfile(false);
+      setError("");
+    } catch (error) {
+      setProfileError(
+        error instanceof Error ? error.message : "Unable to update profile.",
       );
+    }
+  };
 
-      if (!professionHeader) return false;
+  const handleDeleteAccount = async () => {
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "deleteAccount",
+          sessionToken: user.sessionToken,
+        }),
+      });
 
-      const profession = String(row[professionHeader] ?? "")
-        .trim()
-        .toLowerCase();
+      if (!response.ok) {
+        throw new Error("Unable to delete account.");
+      }
 
-      if (!profession.includes(searchProfession.toLowerCase())) {
+      const result = await response.json();
+
+      if (!result.success) {
+        throw new Error(result.message || "Account deletion failed.");
+      }
+
+      // Logout after successful account deletion
+      onLogout();
+    } catch (error) {
+      throw error instanceof Error
+        ? error
+        : new Error("Unable to delete account. Please try again.");
+    }
+  };
+
+  const getCityState = (address: string) => {
+    if (!address) return "";
+
+    const parts = address.split(",").map((item) => item.trim());
+
+    // Return only the city name (second-last part)
+    return parts.length >= 2 ? parts[parts.length - 3] : parts[0];
+  };
+
+  // Check whether this contact has registered an account.
+
+  const isVerifiedContact = (row: RowData) => {
+    return (
+      row.IsVerified === true || String(row.IsVerified).toLowerCase() === "true"
+    );
+  };
+
+  const getVerifiedByName = (row: RowData) => {
+    return String(row.VerifiedByName || "");
+  };
+
+  const filteredRows = rows
+    .map((row, originalIndex) => ({ row, originalIndex }))
+    .filter(({ row }) => {
+      // My Contacts / All Contacts filter
+      if (filterType === "my" && !isAddedByCurrentUser(row)) {
         return false;
       }
-    }
 
-    return true;
-  });
+      // Expert List filter
+      if (filterType === "expert") {
+        const contact = getRowContact(row);
 
-console.table(
-  rows
-    .filter((row) =>
-      String(
-        Object.entries(row).find(
-          ([key]) => key.trim().toLowerCase() === "profession"
-        )?.[1] ?? ""
-      )
-        .toLowerCase()
-        .includes("nurse")
-    )
-    .map((row) => ({
-      Name: row.Name,
-      Profession: row.Profession,
-      Contact: getRowContact(row),
-      AddedBy: row.AddedBy,
-    }))
-);
+        if (!expertContactIds.includes(contact)) return false;
+      }
+
+      // Profession filter
+      if (searchProfession) {
+        const professionHeader = Object.keys(row).find(
+          (header) => header.trim().toLowerCase() === "profession",
+        );
+
+        if (!professionHeader) return false;
+
+        const profession = String(row[professionHeader] ?? "")
+          .trim()
+          .toLowerCase();
+
+        if (!profession.includes(searchProfession.toLowerCase())) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+
+  // console.table(
+  //   rows
+  //     .filter((row) =>
+  //       String(
+  //         Object.entries(row).find(
+  //           ([key]) => key.trim().toLowerCase() === "profession"
+  //         )?.[1] ?? ""
+  //       )
+  //         .toLowerCase()
+  //         .includes("nurse")
+  //     )
+  //     .map((row) => ({
+  //       Name: row.Name,
+  //       Profession: row.Profession,
+  //       Contact: getRowContact(row),
+  //       AddedBy: row.AddedBy,
+  //     }))
+  // );
   // const buttonStyle = {
   //   padding: "7px 12px",
   //   margin: "3px",
   //   cursor: "pointer",
   // } as const;
 
-// PRIVACY SETTINGS ROUTE
-if (location.pathname === "/privacy") {
+  // ABOUT US PAGE
+if (location.pathname === "/about") {
   return (
-    <PrivacySettings
-      user={{
-        name: user.name,
-        profession: user.profession,
-        description: user.description,
-        contact: user.contact,
-        address: user.address,
-      }}
-      onBack={() => navigate("/dashboard")}
-      onProfileClick={() => navigate("/profile")}
-      onLogout={onLogout}
-      isContactVisible={isContactVisible}
-      onVisibilityChange={handleVisibilityChange}
-      privacyLoading={privacyLoading}
-      pendingRequestCount={pendingRequests.length}
-      onNotificationClick={() => navigate("/pending-requests")}
-      onPrivacyClick={() => navigate("/privacy")}
-      onAcceptedContactsClick={() => navigate("/accepted-contacts")}
-    />
+    <div>
+      <AboutUs
+        user={user}
+        onLogout={onLogout}
+        pendingRequestCount={pendingRequests.length}
+      />
+    </div>
   );
 }
 
-// ACCEPTED CONTACTS PAGE
-if (location.pathname === "/accepted-contacts") {
+// CONTACT US PAGE
+if (location.pathname === "/contact") {
   return (
-    <div className="contacts-dashboard">
-      <DashboardHeader
+    <div>
+      <ContactUs
         user={user}
         onLogout={onLogout}
+        pendingRequestCount={pendingRequests.length}
+      />
+    </div>
+  );
+}
+  // PRIVACY SETTINGS ROUTE
+  if (location.pathname === "/privacy") {
+    return (
+      <PrivacySettings
+        user={{
+          name: user.name,
+          profession: user.profession,
+          description: user.description,
+          contact: user.contact,
+          address: user.address,
+        }}
+        onBack={() => navigate("/dashboard")}
         onProfileClick={() => navigate("/profile")}
+        onLogout={onLogout}
+        isContactVisible={isContactVisible}
+        onVisibilityChange={handleVisibilityChange}
+        privacyLoading={privacyLoading}
+        pendingRequestCount={pendingRequests.length}
+        onNotificationClick={() => navigate("/pending-requests")}
+        onPrivacyClick={() => navigate("/privacy")}
+        onAcceptedContactsClick={() => navigate("/accepted-contacts")}
+      />
+    );
+  }
+
+  // ACCEPTED CONTACTS PAGE
+  if (location.pathname === "/accepted-contacts") {
+    return (
+      <div className="contacts-dashboard">
+        <LandingHeader
+          onLogin={() => {}}
+          user={user}
+          onLogout={onLogout}
+          onProfileClick={() => navigate("/profile")}
+          onPrivacyClick={() => navigate("/privacy")}
+          pendingRequestCount={pendingRequests.length}
+          onNotificationClick={() => {
+            navigate("/pending-requests");
+            loadPendingRequests();
+          }}
+          onAcceptedContactsClick={() => navigate("/accepted-contacts")}
+          activePage="none"
+        />
+
+        <AcceptedContactRequests
+          requests={acceptedRequests}
+          loading={acceptedLoading}
+          error={acceptedError}
+          onBack={() => navigate("/profile")}
+          onRemoveContact={handleRemoveAcceptedContact}
+        />
+      </div>
+    );
+  }
+
+  // PROFILE ROUTE
+  if (location.pathname === "/profile") {
+    return (
+      <ProfilePage
+        user={{
+          name: user.name,
+          profession: user.profession,
+          description: user.description,
+          contact: user.contact,
+          address: user.address,
+        }}
+        onBack={() => navigate("/dashboard")}
+        onLogout={onLogout}
+        onDeleteAccount={handleDeleteAccount}
         onPrivacyClick={() => navigate("/privacy")}
         pendingRequestCount={pendingRequests.length}
         onNotificationClick={() => navigate("/pending-requests")}
         onAcceptedContactsClick={() => navigate("/accepted-contacts")}
+        onEdit={() => {
+          setEditProfile({
+            name: user.name || "",
+            profession: user.profession || "",
+            description: user.description || "",
+            contact: user.contact || "",
+            address: user.address || "",
+          });
+
+          setProfileNameError("");
+          setProfileContactError("");
+          setProfileError("");
+          setShowEditProfile(true);
+        }}
+        showEditProfile={showEditProfile}
+        editProfile={editProfile}
+        editProfileLocationRef={editProfileLocationRef}
+        profileNameError={profileNameError}
+        profileContactError={profileContactError}
+        profileError={profileError}
+        handleProfileChange={handleProfileChange}
+        setEditProfile={setEditProfile}
+        handleSaveProfile={handleSaveProfile}
+        onCancelEdit={() => {
+          setShowEditProfile(false);
+          setProfileNameError("");
+          setProfileContactError("");
+          setProfileError("");
+        }}
       />
+    );
+  }
 
-      <AcceptedContactRequests
-        requests={acceptedRequests}
-        loading={acceptedLoading}
-        error={acceptedError}
-        onBack={() => navigate("/profile")}
-        onRemoveContact={handleRemoveAcceptedContact}
-      />
-    </div>
-  );
-}
+  if (loading) {
+    return (
+      <div className="fullscreen-loader" role="status">
+        <div className="loader-content">
+          <img
+            src={contactExpertLogo}
+            alt="ContactExpert"
+            className="loader-logo"
+          />
 
-// PROFILE ROUTE
-if (location.pathname === "/profile") {
-  return (
-    <ProfilePage
-      user={{
-        name: user.name,
-        profession: user.profession,
-        description: user.description,
-        contact: user.contact,
-        address: user.address,
-      }}
-      onBack={() => navigate("/dashboard")}
-      onLogout={onLogout}
-      onDeleteAccount={handleDeleteAccount}
-      onPrivacyClick={() => navigate("/privacy")}
-      pendingRequestCount={pendingRequests.length}
-      onNotificationClick={() => navigate("/pending-requests")}
+          <div className="loader-spinner"></div>
 
-      onAcceptedContactsClick={() => navigate("/accepted-contacts")}
+          <p>Loading Please Wait...</p>
+        </div>
+      </div>
+    );
+  }
 
-      onEdit={() => {
-        setEditProfile({
-          name: user.name || "",
-          profession: user.profession || "",
-          description: user.description || "",
-          contact: user.contact || "",
-          address: user.address || "",
-        });
-
-        setProfileNameError("");
-        setProfileContactError("");
-        setProfileError("");
-        setShowEditProfile(true);
-      }}
-
-      showEditProfile={showEditProfile}
-      editProfile={editProfile}
-      editProfileLocationRef={editProfileLocationRef}
-      profileNameError={profileNameError}
-      profileContactError={profileContactError}
-      profileError={profileError}
-      handleProfileChange={handleProfileChange}
-      setEditProfile={setEditProfile}
-      handleSaveProfile={handleSaveProfile}
-      onCancelEdit={() => {
-        setShowEditProfile(false);
-        setProfileNameError("");
-        setProfileContactError("");
-        setProfileError("");
-      }}
-    />
-  );
-}
-
-
-if (loading) {
-  return (
-    <div className="fullscreen-loader" role="status">
-      <div className="loader-content">
-        <img
-          src={contactExpertLogo}
-          alt="ContactExpert"
-          className="loader-logo"
+  // PENDING CONTACT REQUESTS PAGE
+  if (location.pathname === "/pending-requests") {
+    return (
+      <div className="contacts-dashboard">
+        <LandingHeader
+          onLogin={() => {}}
+          user={user}
+          onLogout={onLogout}
+          onProfileClick={() => navigate("/profile")}
+          onPrivacyClick={() => navigate("/privacy")}
+          pendingRequestCount={pendingRequests.length}
+          onNotificationClick={() => {
+            navigate("/pending-requests");
+            loadPendingRequests();
+          }}
+          onAcceptedContactsClick={() => navigate("/accepted-contacts")}
+          activePage="none"
         />
 
-        <div className="loader-spinner"></div>
-
-        <p>Loading Please Wait...</p>
+        <PendingContactRequests
+          apiUrl={API_URL}
+          sessionToken={user.sessionToken}
+          requests={pendingRequests}
+          onRequestUpdated={async () => {
+            await loadPendingRequests();
+            await refreshContacts();
+          }}
+          onBack={() => navigate("/dashboard")}
+        />
       </div>
-    </div>
-  );
-}
+    );
+  }
 
-
-// PENDING CONTACT REQUESTS PAGE
-if (location.pathname === "/pending-requests") {
   return (
-    <div className="contacts-dashboard">
-      <DashboardHeader
-        user={user}
-        onLogout={onLogout}
-        onProfileClick={() => navigate("/profile")}
-        onPrivacyClick={() => navigate("/privacy")}
-        pendingRequestCount={pendingRequests.length}
-        onNotificationClick={loadPendingRequests}
-      />
+    <div>
+      <div className="contacts-dashboard">
+        {/* Page heading */}
 
-      <PendingContactRequests
-        apiUrl={API_URL}
-        sessionToken={user.sessionToken}
-        requests={pendingRequests}
-        onRequestUpdated={async () => {
-          await loadPendingRequests();
-          await refreshContacts();
-        }}
-        onBack={() => navigate("/dashboard")}
-      />
-    </div>
-  );
-}
+        {/* Top header: Logo left, user profile right */}
+        <LandingHeader
+          onLogin={() => {}}
+          user={user}
+          onLogout={onLogout}
+          onProfileClick={() => navigate("/profile")}
+          onPrivacyClick={() => navigate("/privacy")}
+          pendingRequestCount={pendingRequests.length}
+          onNotificationClick={() => {
+            navigate("/pending-requests");
+            loadPendingRequests();
+          }}
+          onAcceptedContactsClick={() => navigate("/accepted-contacts")}
+          activePage="none"
+        />
 
-return (
-  <div className="contacts-dashboard">
+        {/* Welcome section and Add Contact button */}
 
-    {/* Page heading */}
+        <DashboardWelcome
+          userName={user.name}
+          networkCount={registeredPersonCount}
+          onAddContact={handleAdd}
+          disabled={isAdding || editingIndex !== null || saving}
+        />
 
-{/* Top header: Logo left, user profile right */}
-<DashboardHeader
-  user={user}
-  onLogout={onLogout}
-  onProfileClick={() => navigate("/profile")}
-  onPrivacyClick={() => navigate("/privacy")}
-  pendingRequestCount={pendingRequests.length}
-  onNotificationClick={() => {
-    navigate("/pending-requests");
-    loadPendingRequests();
-  }}
-  onAcceptedContactsClick={() => navigate("/accepted-contacts")}
-/>
-
-
-
-{/* Welcome section and Add Contact button */}
-
-<DashboardWelcome
-  userName={user.name}
-  networkCount={registeredPersonCount}
-  onAddContact={handleAdd}
-  disabled={isAdding || editingIndex !== null || saving}
-/>
-
-
-    {/* {error && (
+        {/* {error && (
       <p className="error-message" role="alert">
         {error}
       </p>
     )} */}
 
-    {/* Filters and search */}
-    <DashboardToolbar
-      filterType={filterType}
-      onFilterChange={setFilterType}
-      searchProfession={searchProfession}
-      onSearchChange={setSearchProfession}
-    />
-
-    {/* Contact cards */}
-    {rows.length === 0 ? (
-      <div className="empty-state">
-        <h3>No contacts available</h3>
-        <p>Check your Google Sheet or add a contact.</p>
-      </div>
-    ) : filteredRows.length === 0 ? (
-      <div className="empty-state">
-        <h3>No contacts found</h3>
-        <p>Try changing your filter or profession search.</p>
-      </div>
-    ) : (
-      <div className="contacts-card-grid">
-
-    {filteredRows.map(({ row, originalIndex }) => {
-      const professionHeader = headers.find(
-        (header) => header.trim().toLowerCase() === "profession"
-      );
-
-      const nameHeader = headers.find(
-        (header) => header.trim().toLowerCase() === "name"
-      );
-
-      const contactName = nameHeader
-        ? String(row[nameHeader] ?? "Unknown User")
-        : "Contact";
-
-      const profession = professionHeader
-        ? String(row[professionHeader] ?? "Professional")
-        : "Professional";
-
-      const addressHeader = headers.find((header) => {
-        const normalized = header.trim().toLowerCase().replace(/\s+/g, "");
-
-        return normalized === "address" || normalized === "servicelocation";
-      });
-
-      const address = addressHeader
-        ? String(row[addressHeader] ?? "")
-        : "";
-
-      const cityState = getCityState(address);
-
-      const contact = getRowContact(row);
-
-      if (profession.toLowerCase().includes("nurse")) {
-  console.log("NURSE CARD RENDER:", {
-    contactName,
-    profession,
-    originalIndex,
-    contact: getRowContact(row),
-    ownerPublicId: row.ContactRequestOwnerId,
-    contactDisplay: row.ContactDisplay,
-    contactRequestStatus: row.ContactRequestStatus,
-  });
-}
-
-      return (
-        <ContactCard
-          key={originalIndex}
-          row={row}
-          originalIndex={originalIndex}
-          headers={headers}
+        {/* Filters and search */}
+        <DashboardToolbar
           filterType={filterType}
-          contactName={contactName}
-          profession={profession}
-          cityState={cityState}
-          expertCount={
-            expertCounts[
-              String(row.ContactRequestOwnerId || "").trim() || contact
-            ] || 0
-          }
-          isVerified={isVerifiedContact(row)}
-          verifiedByName={getVerifiedByName(row)}
-          isAddedByCurrentUser={isAddedByCurrentUser(row)}
-          isInExpertList={expertContactIds.includes(contact)}
-          getDisplayContact={getDisplayContact}
-          isContactHeader={isContactHeader}
-          onExpertBadgeClick={handleExpertBadgeClick}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onAddToExpertList={addToExpertList}
-          onRemoveFromExpertList={removeFromExpertList}
-          disabled={isAdding || saving}
-          onRequestContact={handleRequestContact}
-          isRequestingContact={
-            requestingOwnerId === String(row.ContactRequestOwnerId || "")
-          }
+          onFilterChange={setFilterType}
+          searchProfession={searchProfession}
+          onSearchChange={setSearchProfession}
         />
-      );
-    })}
 
+        {/* Contact cards */}
+        {rows.length === 0 ? (
+          <div className="empty-state">
+            <h3>No contacts available</h3>
+            <p>Check your Google Sheet or add a contact.</p>
+          </div>
+        ) : filteredRows.length === 0 ? (
+          <div className="empty-state">
+            <h3>No contacts found</h3>
+            <p>Try changing your filter or profession search.</p>
+          </div>
+        ) : (
+          <div className="contacts-card-grid">
+            {filteredRows.map(({ row, originalIndex }) => {
+              const professionHeader = headers.find(
+                (header) => header.trim().toLowerCase() === "profession",
+              );
+
+              const nameHeader = headers.find(
+                (header) => header.trim().toLowerCase() === "name",
+              );
+
+              const contactName = nameHeader
+                ? String(row[nameHeader] ?? "Unknown User")
+                : "Contact";
+
+              const profession = professionHeader
+                ? String(row[professionHeader] ?? "Professional")
+                : "Professional";
+
+              const addressHeader = headers.find((header) => {
+                const normalized = header
+                  .trim()
+                  .toLowerCase()
+                  .replace(/\s+/g, "");
+
+                return (
+                  normalized === "address" || normalized === "servicelocation"
+                );
+              });
+
+              const address = addressHeader
+                ? String(row[addressHeader] ?? "")
+                : "";
+
+              const cityState = getCityState(address);
+
+              const contact = getRowContact(row);
+
+              if (profession.toLowerCase().includes("nurse")) {
+                console.log("NURSE CARD RENDER:", {
+                  contactName,
+                  profession,
+                  originalIndex,
+                  contact: getRowContact(row),
+                  ownerPublicId: row.ContactRequestOwnerId,
+                  contactDisplay: row.ContactDisplay,
+                  contactRequestStatus: row.ContactRequestStatus,
+                });
+              }
+
+              return (
+                <ContactCard
+                  key={originalIndex}
+                  row={row}
+                  originalIndex={originalIndex}
+                  headers={headers}
+                  filterType={filterType}
+                  contactName={contactName}
+                  profession={profession}
+                  cityState={cityState}
+                  expertCount={
+                    expertCounts[
+                      String(row.ContactRequestOwnerId || "").trim() || contact
+                    ] || 0
+                  }
+                  isVerified={isVerifiedContact(row)}
+                  verifiedByName={getVerifiedByName(row)}
+                  isAddedByCurrentUser={isAddedByCurrentUser(row)}
+                  isInExpertList={expertContactIds.includes(contact)}
+                  getDisplayContact={getDisplayContact}
+                  isContactHeader={isContactHeader}
+                  onExpertBadgeClick={handleExpertBadgeClick}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                  onAddToExpertList={addToExpertList}
+                  onRemoveFromExpertList={removeFromExpertList}
+                  disabled={isAdding || saving}
+                  onRequestContact={handleRequestContact}
+                  isRequestingContact={
+                    requestingOwnerId ===
+                    String(row.ContactRequestOwnerId || "")
+                  }
+                />
+              );
+            })}
+          </div>
+        )}
+
+        {/* Add / Edit Contact Popup */}
+        <ContactFormPopup
+          show={showAddPopup}
+          isAdding={isAdding}
+          saving={saving}
+          headers={headers.filter((header) => {
+            const normalized = header
+              .trim()
+              .toLowerCase()
+              .replace(/[\s_-]/g, "");
+
+            return ![
+              "contactrequestownerid",
+              "contactdisplay",
+              "contactrequeststatus",
+              "isverified",
+              "verifiedbyname",
+            ].includes(normalized);
+          })}
+          editRow={editRow}
+          error={error}
+          nameError={nameError}
+          contactError={contactError}
+          duplicateContact={duplicateContact}
+          isRequiredField={isRequiredField}
+          isContactHeader={isContactHeader}
+          isNameHeader={isNameHeader}
+          onChange={handleChange}
+          onSave={handleSave}
+          onCancel={handleCancel}
+          onError={setError}
+          isFormValid={isFormValid}
+        />
+
+        {/* Expert People Popup */}
+        <ExpertPeoplePopup
+          show={showExpertPopup}
+          expertName={selectedExpertName}
+          people={expertPeople}
+          loading={expertPeopleLoading}
+          onClose={() => setShowExpertPopup(false)}
+        />
       </div>
-    )}
-
-    {/* Add / Edit Contact Popup */}
-    <ContactFormPopup
-      show={showAddPopup}
-      isAdding={isAdding}
-      saving={saving}
-      headers={headers.filter((header) => {
-        const normalized = header
-          .trim()
-          .toLowerCase()
-          .replace(/[\s_-]/g, "");
-
-        return ![
-          "contactrequestownerid",
-          "contactdisplay",
-          "contactrequeststatus",
-          "isverified",
-          "verifiedbyname",
-        ].includes(normalized);
-      })}
-      editRow={editRow}
-      error={error}
-      nameError={nameError}
-      contactError={contactError}
-      duplicateContact={duplicateContact}
-      isRequiredField={isRequiredField}
-      isContactHeader={isContactHeader}
-      isNameHeader={isNameHeader}
-      onChange={handleChange}
-      onSave={handleSave}
-      onCancel={handleCancel}
-      onError={setError}
-      isFormValid={isFormValid}
-/>
-
-{/* Expert People Popup */}
-<ExpertPeoplePopup
-  show={showExpertPopup}
-  expertName={selectedExpertName}
-  people={expertPeople}
-  loading={expertPeopleLoading}
-  onClose={() => setShowExpertPopup(false)}
-/>
-
-  </div>
-);
+      <Footer />
+    </div>
+  );
 }
 
 export default ExcelData;

@@ -167,6 +167,21 @@
   .footer-logo {
     display: none;
   }
+  /* Hide footer navigation links on mobile */
+  .footer-links {
+    display: none;
+  }
+
+  /* Keep social icons visible */
+  .footer-social {
+    display: flex;
+    order: 1;
+    width: 100%;
+    justify-content: center;
+  }
+  .landing-footer {
+      padding: 10px 14px 20px;
+  }
 }
 
 /* =====================================
@@ -175,7 +190,7 @@
 
 @media (max-width: 380px) {
   .landing-footer {
-    padding: 25px 14px 20px;
+    padding: 10px 14px 20px;
     gap: 17px;
   }
 

@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import "./ProfilePage.css";
 import Select from "react-select";
-import DashboardHeader from "./DashboardHeader";
+import LandingHeader from "./components/LandingHeader";
 import { professionGroups } from "./data/professions";
+import Footer from "./components/Footer";
 
 type ProfilePageProps = {
   user: {
@@ -32,15 +33,19 @@ type ProfilePageProps = {
   profileContactError: string;
   profileError: string;
   handleProfileChange: (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
   ) => void;
-  setEditProfile: React.Dispatch<React.SetStateAction<{
-    name: string;
-    profession: string;
-    description: string;
-    contact: string;
-    address: string;
-  }>>;
+  setEditProfile: React.Dispatch<
+    React.SetStateAction<{
+      name: string;
+      profession: string;
+      description: string;
+      contact: string;
+      address: string;
+    }>
+  >;
   handleSaveProfile: (profession?: string) => Promise<void>;
   onCancelEdit: () => void;
   onDeleteAccount: () => Promise<void>;
@@ -75,67 +80,68 @@ function ProfilePage({
   const [deleteError, setDeleteError] = useState("");
   const profession = user.profession || "Member";
 
-const handleConfirmDelete = async () => {
-  if (isDeleting) return;
+  const handleConfirmDelete = async () => {
+    if (isDeleting) return;
 
-  try {
-    setIsDeleting(true);
-    setDeleteError("");
+    try {
+      setIsDeleting(true);
+      setDeleteError("");
 
-    await onDeleteAccount();
+      await onDeleteAccount();
 
-    // Close popup after successful deletion
-    setShowDeletePopup(false);
-  } catch (error) {
-    setDeleteError(
-      error instanceof Error
-        ? error.message
-        : "Unable to delete account. Please try again."
+      // Close popup after successful deletion
+      setShowDeletePopup(false);
+    } catch (error) {
+      setDeleteError(
+        error instanceof Error
+          ? error.message
+          : "Unable to delete account. Please try again.",
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleSaveProfileWithProfession = async () => {
+    const professionToSave = isOtherProfession
+      ? customProfession.trim()
+      : editProfile.profession.trim();
+
+    if (!professionToSave) {
+      return;
+    }
+
+    await handleSaveProfile(professionToSave);
+  };
+
+  useEffect(() => {
+    if (!showEditProfile) return;
+
+    const currentProfession = editProfile.profession.trim();
+
+    const standardProfessions = professionGroups.flatMap((group) =>
+      group.options.map((option) => option.value),
     );
-  } finally {
-    setIsDeleting(false);
-  }
-};
 
-const handleSaveProfileWithProfession = async () => {
-  const professionToSave = isOtherProfession
-    ? customProfession.trim()
-    : editProfile.profession.trim();
+    const isStandardProfession =
+      standardProfessions.includes(currentProfession) &&
+      currentProfession !== "Other (Please Specify)";
 
-  if (!professionToSave) {
-    return;
-  }
-
-  await handleSaveProfile(professionToSave);
-};
-
-useEffect(() => {
-  if (!showEditProfile) return;
-
-  const currentProfession = editProfile.profession.trim();
-
-  const standardProfessions = professionGroups.flatMap(
-    (group) => group.options.map((option) => option.value)
-  );
-
-  const isStandardProfession =
-    standardProfessions.includes(currentProfession) &&
-    currentProfession !== "Other (Please Specify)";
-
-  if (currentProfession && !isStandardProfession) {
-    setIsOtherProfession(true);
-    setCustomProfession(currentProfession);
-  } else {
-    setIsOtherProfession(false);
-    setCustomProfession("");
-  }
-}, [showEditProfile]);
+    if (currentProfession && !isStandardProfession) {
+      setIsOtherProfession(true);
+      setCustomProfession(currentProfession);
+    } else {
+      setIsOtherProfession(false);
+      setCustomProfession("");
+    }
+  }, [showEditProfile]);
 
   return (
     <div className="contacts-dashboard profile-dashboard">
-
       {/* Dashboard Header */}
-      <DashboardHeader
+      {/* Common Logged-in Header */}
+      <LandingHeader
+        onLogin={() => {}}
         user={user}
         onLogout={onLogout}
         onProfileClick={onBack}
@@ -143,20 +149,14 @@ useEffect(() => {
         pendingRequestCount={pendingRequestCount}
         onNotificationClick={onNotificationClick}
         onAcceptedContactsClick={onAcceptedContactsClick}
+        activePage="none"
       />
-
-
 
       {/* Profile Content */}
       <main className="profile-page">
-
         <div className="profile-page-heading">
           <div>
-            <button
-              type="button"
-              className="profile-back-btn"
-              onClick={onBack}
-            >
+            <button type="button" className="profile-back-btn" onClick={onBack}>
               <span>←</span> Back to Dashboard
             </button>
 
@@ -183,7 +183,6 @@ useEffect(() => {
             </div>
 
             <div className="profile-hero-info">
-
               <h2>{user.name || "User"}</h2>
 
               <p>{profession}</p>
@@ -194,8 +193,6 @@ useEffect(() => {
         {/* Personal Information */}
         <section className="profile-information-card">
           <div className="profile-section-heading">
-            
-
             <div>
               <h3>Personal Information</h3>
               <p>Your registered profile details</p>
@@ -203,7 +200,6 @@ useEffect(() => {
           </div>
 
           <div className="profile-information-grid">
-
             <div className="profile-information-item">
               <div>
                 <label>Full Name</label>
@@ -214,9 +210,7 @@ useEffect(() => {
             <div className="profile-information-item">
               <div>
                 <label>Profession</label>
-                <p className="profile-capitalize">
-                  {profession}
-                </p>
+                <p className="profile-capitalize">{profession}</p>
               </div>
             </div>
 
@@ -240,7 +234,6 @@ useEffect(() => {
                 <p>{user.description || "No description added yet."}</p>
               </div>
             </div>
-
           </div>
 
           <div className="profile-information-footer">
@@ -251,82 +244,85 @@ useEffect(() => {
 
         {/* Delete Account Section */}
         <section className="delete-account-section">
-        <div>
+          <div>
             <h3>Delete My Account</h3>
             <p>
-            Permanently delete your account and associated profile information.
-            This action cannot be undone.
+              Permanently delete your account and associated profile
+              information. This action cannot be undone.
             </p>
-        </div>
+          </div>
 
-<button
-  type="button"
-  className="delete-account-btn"
-  onClick={() => {
-    setDeleteError("");
-    setShowDeletePopup(true);
-  }}
-  title="Delete My Account"
-  aria-label="Delete My Account"
->
-  <span className="delete-account-icon">
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M3 6h18" />
-      <path d="M8 6V4h8v2" />
-      <path d="m19 6-1 14H6L5 6" />
-      <path d="M10 11v5M14 11v5" />
-    </svg>
-  </span>
-</button>
+          <button
+            type="button"
+            className="delete-account-btn"
+            onClick={() => {
+              setDeleteError("");
+              setShowDeletePopup(true);
+            }}
+            title="Delete My Account"
+            aria-label="Delete My Account"
+          >
+            <span className="delete-account-icon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 6h18" />
+                <path d="M8 6V4h8v2" />
+                <path d="m19 6-1 14H6L5 6" />
+                <path d="M10 11v5M14 11v5" />
+              </svg>
+            </span>
+          </button>
         </section>
       </main>
       {showEditProfile && (
         <div className="profile-modal-overlay">
-            <div className="profile-edit-modal">
-
+          <div className="profile-edit-modal">
             <div className="profile-modal-header">
-                <h2>Edit Profile</h2>
+              <h2>Edit Profile</h2>
 
-                <button
+              <button
                 type="button"
                 className="modal-close-btn"
                 onClick={onCancelEdit}
-                >
+              >
                 ×
-                </button>
+              </button>
             </div>
 
             <div className="profile-form-group">
-                <label>Name <span className="required-star">*</span></label>
+              <label>
+                Name <span className="required-star">*</span>
+              </label>
 
-                <input
+              <input
                 type="text"
                 name="name"
                 value={editProfile.name}
                 onChange={handleProfileChange}
                 placeholder="Enter your name"
                 maxLength={50}
-                />
+              />
 
-                {profileNameError && (
+              {profileNameError && (
                 <small className="popup-error-message">
-                    {profileNameError}
+                  {profileNameError}
                 </small>
-                )}
+              )}
             </div>
 
             <div className="profile-form-group">
-              <label>Profession <span className="required-star">*</span></label>
+              <label>
+                Profession <span className="required-star">*</span>
+              </label>
               <Select
                 inputId="profession"
                 name="profession"
@@ -337,12 +333,11 @@ useEffect(() => {
                         value: "Other (Please Specify)",
                         label: "Other (Please Specify)",
                       }
-                    : professionGroups
+                    : (professionGroups
                         .flatMap((group) => group.options)
                         .find(
-                          (option) =>
-                            option.value === editProfile.profession
-                        ) ?? null
+                          (option) => option.value === editProfile.profession,
+                        ) ?? null)
                 }
                 onChange={(selectedOption) => {
                   const value = selectedOption?.value ?? "";
@@ -366,35 +361,35 @@ useEffect(() => {
                   type="text"
                   placeholder="Add your profession"
                   value={customProfession}
-                  onChange={(event) =>
-                    setCustomProfession(event.target.value)
-                  }
+                  onChange={(event) => setCustomProfession(event.target.value)}
                   required
                 />
               )}
             </div>
 
             <div className="profile-form-group">
-                <label>Description</label>
+              <label>Description</label>
 
-                <textarea
+              <textarea
                 name="description"
                 value={editProfile.description}
                 onChange={handleProfileChange}
                 placeholder="Enter description (optional)"
                 maxLength={300}
                 rows={3}
-                />
+              />
 
-                <small className="character-count">
+              <small className="character-count">
                 {editProfile.description.length}/300 characters
-                </small>
+              </small>
             </div>
 
             <div className="profile-form-group">
-                <label>Contact <span className="required-star">*</span></label>
+              <label>
+                Contact <span className="required-star">*</span>
+              </label>
 
-                <input
+              <input
                 type="tel"
                 name="contact"
                 value={editProfile.contact}
@@ -403,122 +398,124 @@ useEffect(() => {
                 inputMode="numeric"
                 pattern="[6-9][0-9]{9}"
                 maxLength={10}
-                />
+              />
 
-                {profileContactError && (
+              {profileContactError && (
                 <small className="popup-error-message">
-                    {profileContactError}
+                  {profileContactError}
                 </small>
-                )}
+              )}
             </div>
 
             <div className="profile-form-group">
-                <label>Service Location <span className="required-star">*</span></label>
+              <label>
+                Service Location <span className="required-star">*</span>
+              </label>
 
-                <div ref={editProfileLocationRef}></div>
+              <div ref={editProfileLocationRef}></div>
 
-                {editProfile.address && (
+              {editProfile.address && (
                 <small className="selected-location">
-                    Selected: {editProfile.address}
+                  Selected: {editProfile.address}
                 </small>
-                )}
+              )}
             </div>
 
             {profileError && (
-                <p className="popup-error-message" role="alert">
+              <p className="popup-error-message" role="alert">
                 {profileError}
-                </p>
+              </p>
             )}
 
             <div className="profile-modal-actions">
-                <button
+              <button
                 type="button"
                 className="cancel-profile-btn"
                 onClick={onCancelEdit}
-                >
+              >
                 Cancel
-                </button>
+              </button>
 
-                <button
-                  type="button"
-                  className="save-profile-btn save-btn"
-                  onClick={handleSaveProfileWithProfession}
-                >
-                  Save Changes
-                </button>
+              <button
+                type="button"
+                className="save-profile-btn save-btn"
+                onClick={handleSaveProfileWithProfession}
+              >
+                Save Changes
+              </button>
             </div>
-
-            </div>
+          </div>
         </div>
-        )}
-        {/* Delete Account Confirmation Popup */}
-{/* Delete Account Confirmation Popup */}
-{showDeletePopup && (
-  <div className="delete-account-overlay">
-    <div
-      className="delete-account-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="delete-account-title"
-    >
-      <div className="delete-confirm-icon">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="28"
-          height="28"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M3 6h18" />
-          <path d="M8 6V4h8v2" />
-          <path d="m19 6-1 14H6L5 6" />
-          <path d="M10 11v5M14 11v5" />
-        </svg>
-      </div>
-
-      <h2 id="delete-account-title">Delete Account?</h2>
-
-      <p>
-        Are you sure you want to delete your account?
-        All your account information may be permanently deleted.
-        This action cannot be undone.
-      </p>
-
-      {deleteError && (
-        <p className="popup-error-message" role="alert">
-          {deleteError}
-        </p>
       )}
+      {/* Delete Account Confirmation Popup */}
+      {/* Delete Account Confirmation Popup */}
+      {showDeletePopup && (
+        <div className="delete-account-overlay">
+          <div
+            className="delete-account-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-account-title"
+          >
+            <div className="delete-confirm-icon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 6h18" />
+                <path d="M8 6V4h8v2" />
+                <path d="m19 6-1 14H6L5 6" />
+                <path d="M10 11v5M14 11v5" />
+              </svg>
+            </div>
 
-      <div className="delete-account-actions">
-        <button
-          type="button"
-          className="delete-cancel-btn"
-          onClick={() => {
-            setShowDeletePopup(false);
-            setDeleteError("");
-          }}
-          disabled={isDeleting}
-        >
-          Cancel
-        </button>
+            <h2 id="delete-account-title">Delete Account?</h2>
 
-        <button
-          type="button"
-          className="delete-confirm-btn"
-          onClick={handleConfirmDelete}
-          disabled={isDeleting}
-        >
-          {isDeleting ? "Deleting..." : "Yes, Delete Account"}
-        </button>
-      </div>
-    </div>
-  </div>
-)}
+            <p>
+              Are you sure you want to delete your account? All your account
+              information may be permanently deleted. This action cannot be
+              undone.
+            </p>
+
+            {deleteError && (
+              <p className="popup-error-message" role="alert">
+                {deleteError}
+              </p>
+            )}
+
+            <div className="delete-account-actions">
+              <button
+                type="button"
+                className="delete-cancel-btn"
+                onClick={() => {
+                  setShowDeletePopup(false);
+                  setDeleteError("");
+                }}
+                disabled={isDeleting}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="delete-confirm-btn"
+                onClick={handleConfirmDelete}
+                disabled={isDeleting}
+              >
+                {isDeleting ? "Deleting..." : "Yes, Delete Account"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      <Footer />
     </div>
   );
 }

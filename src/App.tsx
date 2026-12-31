@@ -698,14 +698,18 @@ if (location.pathname === "/terms") {
   return <Terms />;
 }
 
-// Public Contact Us page
-if (location.pathname === "/contact") {
-  return <ContactUs />;
+// Contact Us page
+if (!loggedIn && location.pathname === "/contact") {
+  return (
+    <ContactUs />
+  );
 }
 
-// Public About Us page
-if (location.pathname === "/about") {
-  return <AboutUs />;
+// About Us page
+if (!loggedIn && location.pathname === "/about") {
+  return (
+    <AboutUs />
+  );
 }
 
 // Existing logged-in dashboard

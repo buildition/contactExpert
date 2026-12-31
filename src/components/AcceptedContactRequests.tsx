@@ -1,6 +1,7 @@
 
 import type { AcceptedContactRequest } from "../services/contactApi";
 import "./AcceptedContactRequests.css";
+import Footer from "../components/Footer";
 
 type AcceptedContactRequestsProps = {
   requests: AcceptedContactRequest[];
@@ -21,6 +22,7 @@ function AcceptedContactRequests({
 
 
   return (
+    <div>
     <main className="accepted-requests-page">
       <div className="accepted-requests-heading">
         <div>
@@ -117,6 +119,8 @@ function AcceptedContactRequests({
         </div>
       )}
     </main>
+    <Footer />
+    </div>
   );
 }
 

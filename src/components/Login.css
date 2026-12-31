@@ -266,13 +266,12 @@
     /* padding-top: 65px; */
   }
 
-  .login-main {
-    flex: 1;
-    padding: 25px 14px 35px;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-  }
+ .login-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f5f6fa;
+}
 
   /* Hide left image section completely */
   .login-visual {
