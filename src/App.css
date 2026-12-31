@@ -991,3 +991,353 @@ textarea {
     transform: rotate(360deg);
   }
 }
+/* =========================================
+   RESPONSIVE DASHBOARD – MOBILE APP LAYOUT
+========================================= */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow-x: hidden;
+  background: #f5f7fb;
+}
+
+.contacts-dashboard {
+  width: 100%;
+  min-height: 100vh;
+  background: #f5f7fb;
+}
+
+/* Contact cards: responsive grid */
+.contacts-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px 24px 30px;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .contacts-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    padding: 18px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .contacts-dashboard {
+    min-height: 100vh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .welcome-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    min-height: 58px;
+    padding: 8px 14px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(30, 45, 80, 0.06);
+  }
+
+  .dashboard-logo {
+    width: 105px;
+    max-height: 45px;
+  }
+
+  .contacts-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .contact-card-header {
+    min-height: 54px;
+  }
+
+  .header-profile-card {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: min(290px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+  }
+
+  .profile-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .profile-edit-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    overflow-y: auto;
+    border-radius: 20px 20px 0 0;
+    padding: 20px 16px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .profile-modal-header h2 {
+    font-size: 19px;
+  }
+
+  .profile-modal-actions {
+    position: sticky;
+    bottom: 0;
+    background: #ffffff;
+  }
+
+  .empty-state {
+    margin: 15px 12px;
+    padding: 25px 15px;
+  }
+}
+
+/* Small mobile screens */
+@media (max-width: 380px) {
+  .welcome-header {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .dashboard-logo {
+    width: 95px;
+  }
+
+  .contacts-card-grid {
+    padding: 10px;
+    gap: 10px;
+  }
+}
+/* =================================
+   DASHBOARD WELCOME SECTION
+================================= */
+
+.dashboard-welcome-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 25px 24px 18px;
+}
+
+.welcome-text {
+  min-width: 0;
+}
+
+.welcome-text > span:first-child {
+  color: #8490a8;
+  font-size: 13px;
+}
+
+.welcome-text h2 {
+  margin: 5px 0;
+  color: #32385d;
+  font-size: 25px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.person-count {
+  color: #78839a;
+  font-size: 13px;
+}
+
+.add-contact-btn {
+  min-height: 44px;
+  padding: 11px 22px;
+  border: none;
+  border-radius: 9px;
+  background: #32385d;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.2s ease;
+}
+
+.add-contact-btn:hover {
+  background: #252a48;
+  transform: translateY(-1px);
+}
+
+.add-contact-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Mobile dashboard welcome */
+@media (max-width: 600px) {
+  .dashboard-welcome-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 22px 16px 16px;
+  }
+
+  .welcome-text h2 {
+    font-size: 22px;
+  }
+
+  .person-count {
+    font-size: 12px;
+  }
+
+  .add-contact-btn {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+}
+/* =================================
+   DASHBOARD TOOLBAR
+================================= */
+
+.contacts-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 12px 24px;
+}
+
+.filter-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.filter-btn {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid #e1e6f0;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #59647c;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.2s ease;
+}
+
+.filter-btn.active {
+  background: #32385d;
+  border-color: #32385d;
+  color: #ffffff;
+}
+
+.filter-btn:hover:not(.active) {
+  background: #f0f2f8;
+}
+
+.profession-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 280px;
+  max-width: 100%;
+}
+
+.profession-search input {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 65px 10px 14px;
+  border: 1px solid #dce2ed;
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  font-size: 13px;
+}
+
+.profession-search input:focus {
+  border-color: #5968a8;
+  box-shadow: 0 0 0 3px rgba(89, 104, 168, 0.08);
+}
+
+.clear-search {
+  position: absolute;
+  right: 10px;
+  border: none;
+  background: transparent;
+  color: #e32629;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Tablet */
+@media (max-width: 800px) {
+  .contacts-toolbar {
+    flex-wrap: wrap;
+    padding: 12px 18px;
+  }
+
+  .profession-search {
+    width: 100%;
+  }
+}
+
+/* Mobile app toolbar */
+@media (max-width: 600px) {
+  .contacts-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 13px;
+    padding: 12px 12px 16px;
+  }
+
+  .filter-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .filter-btn {
+    min-width: 0;
+    min-height: 43px;
+    padding: 8px 3px;
+    border-radius: 9px;
+    font-size: 11px;
+  }
+
+  .profession-search {
+    width: 100%;
+  }
+
+  .profession-search input {
+    min-height: 46px;
+    border-radius: 11px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .filter-btn {
+    font-size: 10px;
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+}

@@ -260,7 +260,7 @@ function LandingHeader({
             to={isLoggedIn ? "/dashboard" : "/"}
             className={activePage === "home" ? "active-nav" : ""}
           >
-            Home
+            {isLoggedIn ? "Dashboard" : "Home"}
           </Link>
           <Link to="/about">About Us</Link>
           <Link to="/contact">Contact Us</Link>
@@ -322,7 +322,7 @@ function LandingHeader({
             className={activePage === "home" ? "active" : ""}
             onClick={closeMenu}
           >
-            Home
+            {isLoggedIn ? "Dashboard" : "Home"}
           </Link>
 
           <Link to="/about" onClick={closeMenu}>

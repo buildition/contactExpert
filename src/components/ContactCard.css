@@ -1,41 +1,8 @@
-.contact-number-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
 
-.contact-action-icons {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
+/* =========================================
+   CONTACT NUMBER AND ACTION ICONS
+========================================= */
 
-.contact-action-icons a {
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  text-decoration: none;
-  font-size: 14px;
-  transition: transform 0.2s ease;
-}
-
-.call-icon {
-  background: #32385d;
-  color: #fff;
-}
-
-.whatsapp-icon {
-  background: #25d366;
-  color: #fff;
-}
-
-.contact-action-icons a:hover {
-  transform: scale(1.12);
-}
 .contact-number-row {
   display: inline-flex;
   align-items: center;
@@ -62,18 +29,287 @@
 
 .call-icon {
   background: #32385d;
-  color: white;
+  color: #ffffff;
 }
 
 .whatsapp-icon {
   background: #25d366;
-  color: white;
+  color: #ffffff;
 }
 
 .contact-action-icons a:hover {
   transform: scale(1.12);
 }
-.whatsapp-icon {
-  background: #25d366;
-  color: white;
+
+/* =========================================
+   CONTACT CARD
+========================================= */
+
+.contact-card {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e8ebf2;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(35, 48, 85, 0.06);
+  transition: box-shadow 0.2s ease;
+}
+
+.contact-card[open] {
+  box-shadow: 0 5px 18px rgba(35, 48, 85, 0.10);
+}
+
+/* Card Header */
+
+.contact-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 14px;
+  background: #ffffff;
+}
+
+.contact-avatar {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #32385d;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.contact-card-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.contact-card-title h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 5px;
+  color: #32385d;
+  font-size: 15px;
+}
+
+.contact-name {
+  overflow-wrap: anywhere;
+}
+
+.contact-profession-location {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  color: #78839a;
+  font-size: 12px;
+}
+
+.contact-location {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.contact-badges {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* Card Content */
+
+.contact-card-content {
+  padding: 15px;
+  border-top: 1px solid #edf0f5;
+  background: #ffffff;
+}
+
+/* Description, Service Location and Contact */
+
+.contact-card-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.contact-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 8px 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.contact-detail-highlight {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.contact-detail label {
+  color: #8490a8;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.contact-detail > span {
+  color: #32385d;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* Card Actions */
+
+.contact-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #edf0f5;
+}
+
+.contact-card-actions .action-btn {
+  min-height: 42px;
+  padding: 9px 15px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* One Contact Card Per Row */
+
+.contacts-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 600px) {
+  .contact-card {
+    border-radius: 13px;
+  }
+
+  .contact-card-header {
+    gap: 10px;
+    min-height: 70px;
+    padding: 12px;
+  }
+
+  .contact-avatar {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    font-size: 16px;
+  }
+
+  .contact-card-title h3 {
+    font-size: 14px;
+  }
+
+  .contact-profession-location {
+    font-size: 11px;
+  }
+
+  .contact-card-content {
+    padding: 12px;
+  }
+
+  /* Keep the three details in one horizontal row */
+  .contact-card-details {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .contact-detail {
+    padding: 6px 0;
+  }
+
+  .contact-detail label {
+    font-size: 10px;
+  }
+
+  .contact-detail > span {
+    font-size: 11px;
+  }
+
+  .contact-card-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .contact-card-actions .action-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 6px;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-number-row {
+    gap: 9px;
+  }
+
+  .contact-action-icons {
+    gap: 10px;
+  }
+
+  .contact-action-icons a {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+
+  .card-toggle-text {
+    min-width: 36px;
+    font-size: 11px;
+  }
+}
+
+/* Very Small Phones */
+
+@media (max-width: 360px) {
+  .contact-card-header {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .contact-card-title h3 {
+    font-size: 13px;
+  }
+
+  .contact-card-details {
+    gap: 5px;
+  }
+
+  .contact-detail label {
+    font-size: 9px;
+  }
+
+  .contact-detail > span {
+    font-size: 10px;
+  }
+
+  .contact-card-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

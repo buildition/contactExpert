@@ -13,3 +13,179 @@
 .popup-overlay {
   overflow-y: auto;
 }
+/* =========================================
+   COMPACT MOBILE APP DESIGN
+========================================= */
+
+@media (max-width: 600px) {
+  .popup-overlay {
+    align-items: flex-end;
+    padding: 0;
+    overflow-y: auto;
+  }
+
+  .add-contact-popup {
+    width: 100%;
+    max-width: 100%;
+    max-height: 90vh;
+    max-height: 90dvh;
+    margin: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: mobileSheetOpen 0.25s ease-out;
+  }
+
+  .popup-header {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .popup-header h2 {
+    font-size: 16px;
+  }
+
+  .popup-header p {
+    margin-top: 3px;
+    font-size: 11px;
+  }
+
+  .popup-close {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    font-size: 21px;
+  }
+
+  .popup-form {
+    padding: 12px 14px;
+    overflow: visible;
+  }
+
+  .popup-field {
+    margin-bottom: 11px;
+  }
+
+  .popup-field label {
+    margin-bottom: 5px;
+    font-size: 11px;
+  }
+
+  .popup-field input,
+  .popup-field textarea {
+    min-height: 40px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .popup-field textarea {
+    min-height: 70px;
+  }
+
+  .character-count,
+  .selected-location {
+    font-size: 10px;
+  }
+
+  .popup-error-message {
+    font-size: 10px;
+    margin-top: 4px;
+  }
+
+  /* Profession dropdown */
+  .popup-field .css-control {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  /* Footer buttons */
+  .popup-actions {
+    gap: 8px;
+    padding: 10px 14px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .popup-actions .action-btn {
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  /* Contact action icons */
+  .contact-number-row {
+    gap: 6px;
+    max-width: 100%;
+  }
+
+  .contact-action-icons {
+    gap: 7px;
+  }
+
+  .contact-action-icons a {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    font-size: 14px;
+  }
+}
+
+/* =========================================
+   EXTRA SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+  .popup-header {
+    padding: 10px 12px;
+  }
+
+  .popup-header h2 {
+    font-size: 15px;
+  }
+
+  .popup-form {
+    padding: 10px 12px;
+  }
+
+  .popup-field {
+    margin-bottom: 9px;
+  }
+
+  .popup-field label {
+    font-size: 10px;
+  }
+
+  .popup-field input,
+  .popup-field textarea {
+    min-height: 38px;
+    padding: 8px;
+    font-size: 13px;
+  }
+
+  .popup-actions {
+    padding: 9px 12px;
+  }
+
+  .popup-actions .action-btn {
+    min-height: 38px;
+    font-size: 11px;
+  }
+
+  .contact-action-icons a {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+}
+
+@keyframes mobileSheetOpen {
+  from {
+    transform: translateY(25px);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
