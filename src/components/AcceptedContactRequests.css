@@ -1,9 +1,19 @@
 
+/* =========================================
+   ACCEPTED CONTACT REQUESTS PAGE
+========================================= */
+
 .accepted-requests-page {
   max-width: 1100px;
+  min-height: calc(100vh - 160px);
   margin: 35px auto;
   padding: 20px;
+  box-sizing: border-box;
 }
+
+/* =========================================
+   PAGE HEADING
+========================================= */
 
 .accepted-requests-heading {
   display: flex;
@@ -16,19 +26,24 @@
 .accepted-requests-heading h1 {
   color: #32385d;
   margin: 15px 0 6px;
+  font-size: 28px;
 }
 
 .accepted-requests-heading p {
   color: #777;
   margin: 0;
+  font-size: 14px;
 }
 
 .accepted-back-btn {
+  display: inline-flex;
+  align-items: center;
   border: none;
   background: transparent;
   color: #32385d;
   cursor: pointer;
   font-size: 14px;
+  font-weight: 600;
   padding: 0;
 }
 
@@ -39,7 +54,12 @@
   border-radius: 20px;
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
 }
+
+/* =========================================
+   CONTACT GRID
+========================================= */
 
 .accepted-contact-grid {
   display: grid;
@@ -47,12 +67,35 @@
   gap: 20px;
 }
 
+/* =========================================
+   CONTACT CARD
+========================================= */
 .accepted-contact-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.accepted-status {
+  flex: 1;
+  min-width: 0;
+  margin-top: 10px;
+}
+
+.remove-contact-btn {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  margin-top: 10px;
+}
+
+.accepted-contact-card {
+  min-width: 0;
   background: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
   padding: 20px;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
 }
 
 .accepted-contact-header {
@@ -66,12 +109,12 @@
 .accepted-avatar {
   width: 46px;
   height: 46px;
-  flex-shrink: 0;
+  min-width: 46px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: #32385d;
-  color: white;
+  color: #fff;
   font-size: 20px;
   font-weight: 600;
 }
@@ -79,6 +122,8 @@
 .accepted-contact-header h3 {
   margin: 0 0 5px;
   color: #32385d;
+  font-size: 17px;
+  overflow-wrap: anywhere;
 }
 
 .accepted-contact-header p {
@@ -86,6 +131,38 @@
   color: #777;
   font-size: 13px;
 }
+
+
+@media (max-width: 600px) {
+  .accepted-contact-actions {
+    gap: 7px;
+  }
+
+  .accepted-contact-actions .accepted-status,
+  .accepted-contact-actions .remove-contact-btn {
+    padding: 9px 5px;
+    font-size: 10px;
+  }
+  .accepted-contact-actions {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .accepted-contact-actions .accepted-status,
+  .accepted-contact-actions .remove-contact-btn {
+    flex: 1;
+    min-width: 0;
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+}
+/* =========================================
+   CONTACT DETAILS
+========================================= */
 
 .accepted-contact-details {
   display: grid;
@@ -103,9 +180,14 @@
 .accepted-contact-details p {
   color: #333;
   font-size: 14px;
+  line-height: 1.5;
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* =========================================
+   ACCEPTED STATUS
+========================================= */
 
 .accepted-status {
   color: #237a42;
@@ -117,6 +199,33 @@
   font-weight: 600;
 }
 
+/* =========================================
+   REMOVE CONTACT BUTTON
+========================================= */
+
+.remove-contact-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px 14px;
+  border: 1px solid #dc3545;
+  border-radius: 8px;
+  background: #fff;
+  color: #dc3545;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.remove-contact-btn:hover {
+  background: #dc3545;
+  color: #fff;
+}
+
+/* =========================================
+   EMPTY / LOADING / ERROR STATES
+========================================= */
+
 .accepted-empty-state {
   text-align: center;
   padding: 45px 20px;
@@ -127,37 +236,209 @@
 
 .accepted-empty-state h3 {
   color: #32385d;
+  font-size: 17px;
 }
 
 .accepted-empty-state p,
 .accepted-message {
   color: #777;
+  font-size: 14px;
 }
 
 .accepted-error {
   color: #c62828;
+  font-size: 13px;
 }
 
-@media (max-width: 600px) {
-  .accepted-requests-heading {
-    align-items: flex-start;
-    flex-direction: column;
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+  .accepted-requests-page {
+    margin: 20px auto;
+    padding: 18px;
+  }
+
+  .accepted-contact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .accepted-contact-card {
+    padding: 16px;
   }
 }
-.remove-contact-btn {
-  width: 100%;
-  margin-top: 10px;
-  padding: 10px 14px;
-  border: 1px solid #dc3545;
-  border-radius: 8px;
-  background: #fff;
-  color: #dc3545;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s ease;
+
+/* =========================================
+   MOBILE APP RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+  .accepted-requests-page {
+    min-height: auto;
+    width: 100%;
+    margin: 0;
+    padding: 18px 12px 22px;
+  }
+
+  .accepted-requests-heading {
+    align-items: flex-start;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .accepted-back-btn {
+    font-size: 11px;
+    margin-bottom: 8px;
+  }
+
+  .accepted-requests-heading h1 {
+    font-size: 19px;
+    margin: 5px 0;
+  }
+
+  .accepted-requests-heading p {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .accepted-count {
+    padding: 7px 10px;
+    font-size: 10px;
+    margin-top: 25px;
+  }
+
+  /* One card per row */
+
+  .accepted-contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .accepted-contact-card {
+    padding: 13px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035);
+  }
+
+  .accepted-contact-header {
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+
+  .accepted-avatar {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    font-size: 17px;
+  }
+
+  .accepted-contact-header h3 {
+    font-size: 14px;
+    margin-bottom: 3px;
+  }
+
+  .accepted-contact-header p {
+    font-size: 11px;
+  }
+
+  /* Compact contact details */
+
+  .accepted-contact-details {
+    gap: 10px;
+    padding: 13px 0;
+  }
+
+  .accepted-contact-details label {
+    font-size: 10px;
+    margin-bottom: 3px;
+  }
+
+  .accepted-contact-details p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .accepted-status {
+    padding: 8px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+
+  .remove-contact-btn {
+    margin-top: 9px;
+    padding: 10px;
+    font-size: 11px;
+    border-radius: 7px;
+  }
+
+  /* Empty state */
+
+  .accepted-empty-state {
+    padding: 30px 15px;
+    border-radius: 10px;
+  }
+
+  .accepted-empty-state h3 {
+    font-size: 14px;
+    margin-bottom: 7px;
+  }
+
+  .accepted-empty-state p,
+  .accepted-message {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .accepted-error {
+    font-size: 11px;
+  }
 }
 
-.remove-contact-btn:hover {
-  background: #dc3545;
-  color: #fff;
+/* =========================================
+   EXTRA SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+  .accepted-requests-page {
+    padding: 14px 10px 18px;
+  }
+
+  .accepted-requests-heading h1 {
+    font-size: 17px;
+  }
+
+  .accepted-requests-heading p {
+    font-size: 10px;
+  }
+
+  .accepted-count {
+    padding: 6px 8px;
+    font-size: 9px;
+  }
+
+  .accepted-contact-card {
+    padding: 11px;
+  }
+
+  .accepted-contact-header h3 {
+    font-size: 13px;
+  }
+
+  .accepted-contact-details p {
+    font-size: 11px;
+  }
+}
+.accepted-requests-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.accepted-requests-wrapper .accepted-requests-page {
+  flex: 1;
+  width: 100%;
 }

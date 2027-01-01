@@ -291,9 +291,9 @@
 }
 
 @media (max-width: 700px) {
-  .contacts-dashboard {
+  /* .contacts-dashboard {
     padding: 16px 10px;
-  }
+  } */
 
   .contacts-heading {
     align-items: flex-start;
@@ -863,9 +863,9 @@
 }
 
 @media (max-width: 600px) {
-  .contacts-dashboard {
+  /* .contacts-dashboard {
     padding: 16px 12px;
-  }
+  } */
 
   .contacts-heading {
     align-items: flex-start;

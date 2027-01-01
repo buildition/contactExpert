@@ -292,7 +292,9 @@ function LandingHeader({
 
         {/* Download App button - visible for all users */}
         <div className="hero-actions">
-          <InstallAppButton />
+          <div className="install-app-header">
+            <InstallAppButton />
+          </div>
         </div>
       </header>
 
@@ -364,7 +366,9 @@ function LandingHeader({
 
         {/* Download App - visible for all users */}
         <div className="mobile-drawer-download">
-          <InstallAppButton />
+          <div className="install-app-header">
+            <InstallAppButton />
+          </div>
         </div>
 
         {isLoggedIn && (

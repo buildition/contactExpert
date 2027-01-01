@@ -559,3 +559,69 @@
     width: min(260px, calc(100vw - 30px));
   }
 }
+
+/* =====================================
+   INSTALL APP BUTTON
+===================================== */
+
+.install-app-header {
+  display: flex;
+  align-items: center;
+}
+
+.install-app-header button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 10px 17px;
+  border: none;
+  border-radius: 25px;
+  background: #32385d;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(7, 85, 167, 0.18);
+  transition: background 0.2s ease;
+}
+
+.install-app-header button:hover {
+  background: #ef7900;
+}
+
+/* Animated download icon */
+
+@keyframes installArrowMove {
+  0%, 100% {
+    transform: translateY(-3px);
+  }
+
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+/* Mobile drawer install button */
+
+.mobile-drawer-download {
+  margin-top: 15px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.mobile-drawer-download .install-app-header button {
+  width: 100%;
+  padding: 12px 15px;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+/* Respect reduced-motion preference */
+
+@media (prefers-reduced-motion: reduce) {
+  .install-app-header button::before {
+    animation: none;
+  }
+}

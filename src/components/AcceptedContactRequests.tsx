@@ -22,7 +22,7 @@ function AcceptedContactRequests({
 
 
   return (
-    <div>
+    <div className="accepted-requests-wrapper">
     <main className="accepted-requests-page">
       <div className="accepted-requests-heading">
         <div>
@@ -94,26 +94,27 @@ function AcceptedContactRequests({
                   </p>
                 </div>
               </div>
+              <div className="accepted-contact-actions">
+                  <div className="accepted-status">
+                    ✓ Contact Accepted
+                  </div>
 
-              <div className="accepted-status">
-                ✓ Contact Accepted
+                  <button
+                    type="button"
+                    className="remove-contact-btn"
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          `Are you sure you want to remove ${request.requesterName} from accepted contacts?`
+                        )
+                      ) {
+                        onRemoveContact(request.requestId);
+                      }
+                    }}
+                  >
+                    Remove Contact
+                  </button>
               </div>
-
-              <button
-                type="button"
-                className="remove-contact-btn"
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      `Are you sure you want to remove ${request.requesterName} from accepted contacts?`
-                    )
-                  ) {
-                    onRemoveContact(request.requestId);
-                  }
-                }}
-              >
-                Remove Contact
-              </button>
             </article>
           ))}
         </div>
