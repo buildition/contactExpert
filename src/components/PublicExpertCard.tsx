@@ -48,18 +48,18 @@ function PublicExpertCard({
 
       <div className="public-contact">
         <span className="masked-number">
-          +91 XXXXX XXXXX
+          {expert.contactDisplay || "Contact unavailable"}
         </span>
 
-        <button
-          type="button"
-          className="public-eye-btn"
-          onClick={onLogin}
-          title="Login to view contact number"
-          aria-label="Login to view contact number"
-        >
-          👁
-        </button>
+        {/* <button
+            type="button"
+            className="public-eye-btn"
+            onClick={onLogin}
+            title="Login to view contact details"
+            aria-label="Login to view contact details"
+          >
+            👁
+        </button> */}
       </div>
 
       <button
@@ -67,7 +67,7 @@ function PublicExpertCard({
         className="public-contact-btn"
         onClick={onLogin}
       >
-        Login to View Contact
+        Login to View Details
       </button>
     </article>
   );

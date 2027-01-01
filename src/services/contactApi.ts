@@ -10,6 +10,7 @@ export type PublicExpert = {
   profession: string;
   description: string;
   serviceLocation: string;
+  contactDisplay: string;
 };
 
 export type PublicExpertsResponse = ApiResponse & {
@@ -313,11 +314,8 @@ export async function getContactRequestStatus(
 
 /**
  * Search registered experts publicly.
- * No login required.
- *
- * IMPORTANT:
- * The backend must return only public profile fields.
- * Never return actual contact numbers.
+ * Contact number is returned in contactDisplay according
+ * to the contact owner's privacy settings.
  */
 export async function searchPublicExperts(
   apiUrl: string,

@@ -53,7 +53,7 @@ function Footer() {
       <div className="footer-copyright">
         <p>
           © 2027 ContactExpert. All Rights Reserved.
-          <span> Powered by Buildition</span>
+          <span><a href="https://buildition.github.io/buildition/">Powered by Buildition Pvt Ltd</a></span>
         </p>
       </div>
     </>
