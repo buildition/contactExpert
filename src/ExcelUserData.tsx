@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import "./App.css";
 import ProfilePage from "./ProfilePage";
 import "./ProfilePage.css";
-import LandingHeader from "./components/LandingHeader";
+import Header from "./components/Header";
 import PrivacySettings from "./PrivacySettings";
 import DashboardWelcome from "./components/DashboardWelcome";
 import DashboardToolbar from "./components/DashboardToolbar";
@@ -25,8 +25,11 @@ import ExpertPeoplePopup from "./components/ExpertPeoplePopup";
 import { removeAcceptedContact } from "./services/contactApi";
 import contactExpertLogo from "./assets/images/ContactExpert_Logo.png";
 import Footer from "./components/Footer";
-import AboutUs from "./components/AboutUs";
+import AboutUs from "./pages/AboutUs";
 import ContactUs from "./pages/ContactUs";
+import MyContacts from "./pages/MyContacts";
+import ExpertList from "./pages/ExpertList";
+import SearchBar from "./components/SearchBar";
 
 type ExcelDataProps = {
   user: {
@@ -101,9 +104,18 @@ function ExcelData({
     sessionToken: user.sessionToken,
   });
 
-  const [filterType, setFilterType] = useState<"my" | "expert" | "all">("my");
+  const filterType: "my" | "expert" | "all" =
+    location.pathname === "/my-contacts"
+      ? "my"
+      : location.pathname === "/expert-list"
+        ? "expert"
+        : "all";
 
   const [searchProfession, setSearchProfession] = useState("");
+  const searchParams = new URLSearchParams(location.search);
+
+  const searchKeyword = (searchParams.get("search") || "").trim().toLowerCase();
+  const searchLocation = (searchParams.get("location") || "").trim().toLowerCase();
   const editProfileLocationRef = useRef<HTMLDivElement>(null);
   const [privacyLoading, setPrivacyLoading] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
@@ -508,37 +520,152 @@ function ExcelData({
   const filteredRows = rows
     .map((row, originalIndex) => ({ row, originalIndex }))
     .filter(({ row }) => {
-      // My Contacts / All Contacts filter
+      // My Contacts filter
       if (filterType === "my" && !isAddedByCurrentUser(row)) {
         return false;
       }
 
       // Expert List filter
-      if (filterType === "expert") {
-        const contact = getRowContact(row);
-
-        if (!expertContactIds.includes(contact)) return false;
+      if (
+        filterType === "expert" &&
+        !expertContactIds.includes(getRowContact(row))
+      ) {
+        return false;
       }
 
-      // Profession filter
-      if (searchProfession) {
-        const professionHeader = Object.keys(row).find(
-          (header) => header.trim().toLowerCase() === "profession",
+      const normalizedEntries = Object.entries(row).map(([key, value]) => ({
+        key: key.trim().toLowerCase().replace(/[\s_-]/g, ""),
+        value: String(value ?? "").trim().toLowerCase(),
+      }));
+
+      // Existing profession filter
+      if (
+        searchProfession &&
+        !normalizedEntries.some(
+          ({ key, value }) =>
+            key === "profession" &&
+            value.includes(searchProfession.trim().toLowerCase()),
+        )
+      ) {
+        return false;
+      }
+
+      // Search keyword: name, profession, description
+      if (searchKeyword) {
+        const matchesKeyword = normalizedEntries.some(
+          ({ key, value }) =>
+            ["name", "profession", "description"].includes(key) &&
+            value.includes(searchKeyword),
         );
 
-        if (!professionHeader) return false;
+        if (!matchesKeyword) return false;
+      }
 
-        const profession = String(row[professionHeader] ?? "")
-          .trim()
-          .toLowerCase();
+      // Location: address or service location
+      if (searchLocation) {
+        const matchesLocation = normalizedEntries.some(
+          ({ key, value }) =>
+            ["address", "servicelocation", "city", "area"].includes(key) &&
+            value.includes(searchLocation),
+        );
 
-        if (!profession.includes(searchProfession.toLowerCase())) {
-          return false;
-        }
+        if (!matchesLocation) return false;
       }
 
       return true;
     });
+
+      const contactListContent = (
+    <>
+      {/* Contact cards */}
+      {rows.length === 0 ? (
+        <div className="empty-state">
+          <h3>No contacts available</h3>
+          <p>Check your Google Sheet or add a contact.</p>
+        </div>
+      ) : filteredRows.length === 0 ? (
+        <div className="empty-state">
+          <h3>No contacts found</h3>
+          <p>
+            Try changing your search keyword, location, or profession filter.
+          </p>
+        </div>
+      ) : (
+        <div className="contacts-card-grid">
+          {filteredRows.map(({ row, originalIndex }) => {
+            const professionHeader = headers.find(
+              (header) => header.trim().toLowerCase() === "profession",
+            );
+
+            const nameHeader = headers.find(
+              (header) => header.trim().toLowerCase() === "name",
+            );
+
+            const contactName = nameHeader
+              ? String(row[nameHeader] ?? "Unknown User")
+              : "Contact";
+
+            const profession = professionHeader
+              ? String(row[professionHeader] ?? "Professional")
+              : "Professional";
+
+            const addressHeader = headers.find((header) => {
+              const normalized = header
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, "");
+
+              return (
+                normalized === "address" || normalized === "servicelocation"
+              );
+            });
+
+            const address = addressHeader
+              ? String(row[addressHeader] ?? "")
+              : "";
+
+            const cityState = getCityState(address);
+            const contact = getRowContact(row);
+
+            return (
+              <ContactCard
+                key={originalIndex}
+                row={row}
+                originalIndex={originalIndex}
+                headers={headers}
+                filterType={filterType}
+                contactName={contactName}
+                profession={profession}
+                cityState={cityState}
+                expertCount={
+                  expertCounts[
+                    String(row.ContactRequestOwnerId || "").trim() || contact
+                  ] || 0
+                }
+                isVerified={isVerifiedContact(row)}
+                verifiedByName={getVerifiedByName(row)}
+                isAddedByCurrentUser={isAddedByCurrentUser(row)}
+                isInExpertList={expertContactIds.includes(contact)}
+                getDisplayContact={getDisplayContact}
+                isContactHeader={isContactHeader}
+                onExpertBadgeClick={handleExpertBadgeClick}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                onAddToExpertList={addToExpertList}
+                onRemoveFromExpertList={removeFromExpertList}
+                disabled={isAdding || saving}
+                onRequestContact={handleRequestContact}
+                isRequestingContact={
+                  requestingOwnerId ===
+                  String(row.ContactRequestOwnerId || "")
+                }
+              />
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
 
   // console.table(
   //   rows
@@ -618,7 +745,7 @@ if (location.pathname === "/contact") {
   if (location.pathname === "/accepted-contacts") {
     return (
       <div className="contacts-dashboard">
-        <LandingHeader
+        <Header
           onLogin={() => {}}
           user={user}
           onLogout={onLogout}
@@ -717,7 +844,7 @@ if (location.pathname === "/contact") {
   if (location.pathname === "/pending-requests") {
     return (
       <div className="contacts-dashboard">
-        <LandingHeader
+        <Header
           onLogin={() => {}}
           user={user}
           onLogout={onLogout}
@@ -752,7 +879,7 @@ if (location.pathname === "/contact") {
         {/* Page heading */}
 
         {/* Top header: Logo left, user profile right */}
-        <LandingHeader
+        <Header
           onLogin={() => {}}
           user={user}
           onLogout={onLogout}
@@ -767,126 +894,106 @@ if (location.pathname === "/contact") {
           activePage="none"
         />
 
-        {/* Welcome section and Add Contact button */}
+        {/* Dashboard Welcome */}
+        {location.pathname === "/dashboard" && (
+          <DashboardWelcome
+            userName={user.name}
+            networkCount={registeredPersonCount}
+            onAddContact={handleAdd}
+            disabled={isAdding || editingIndex !== null || saving}
+          />
+        )}
 
-        <DashboardWelcome
-          userName={user.name}
-          networkCount={registeredPersonCount}
-          onAddContact={handleAdd}
-          disabled={isAdding || editingIndex !== null || saving}
-        />
+        {/* Logged-in Expert Search Results */}
+{/* Logged-in Expert Search Results */}
+        {location.pathname === "/experts" && (
+          <>
+            <div className="results-heading">
+              <div className="results-heading-spacing">
+                <h1>Find Local Experts</h1>
 
-        {/* {error && (
-      <p className="error-message" role="alert">
-        {error}
-      </p>
-    )} */}
+                <div className="results-search-bar">
+                  <SearchBar
+                    initialSearch={searchParams.get("search") || ""}
+                    initialLocation={searchParams.get("location") || ""}
+                  />
+                </div>
 
-        {/* Filters and search */}
-        <DashboardToolbar
-          filterType={filterType}
-          onFilterChange={setFilterType}
-          searchProfession={searchProfession}
-          onSearchChange={setSearchProfession}
-        />
+                <p>
+                  {searchKeyword && (
+                    <>
+                      Service: <strong>{searchKeyword}</strong>
+                    </>
+                  )}
 
-        {/* Contact cards */}
-        {rows.length === 0 ? (
-          <div className="empty-state">
-            <h3>No contacts available</h3>
-            <p>Check your Google Sheet or add a contact.</p>
-          </div>
-        ) : filteredRows.length === 0 ? (
-          <div className="empty-state">
-            <h3>No contacts found</h3>
-            <p>Try changing your filter or profession search.</p>
-          </div>
-        ) : (
-          <div className="contacts-card-grid">
-            {filteredRows.map(({ row, originalIndex }) => {
-              const professionHeader = headers.find(
-                (header) => header.trim().toLowerCase() === "profession",
-              );
+                  {searchKeyword && searchLocation && " | "}
 
-              const nameHeader = headers.find(
-                (header) => header.trim().toLowerCase() === "name",
-              );
+                  {searchLocation && (
+                    <>
+                      Location: <strong>{searchLocation}</strong>
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
 
-              const contactName = nameHeader
-                ? String(row[nameHeader] ?? "Unknown User")
-                : "Contact";
+            <main className="expert-results-container">
+              <div className="results-search-summary">
+                <button
+                  type="button"
+                  onClick={() => navigate("/")}
+                >
+                  ← Back to Home
+                </button>
 
-              const profession = professionHeader
-                ? String(row[professionHeader] ?? "Professional")
-                : "Professional";
+                <span>
+                  {loading
+                    ? "Searching..."
+                    : `${filteredRows.length} expert(s) found`}
+                </span>
+              </div>
 
-              const addressHeader = headers.find((header) => {
-                const normalized = header
-                  .trim()
-                  .toLowerCase()
-                  .replace(/\s+/g, "");
+              {contactListContent}
+            </main>
+          </>
+        )}
 
-                return (
-                  normalized === "address" || normalized === "servicelocation"
-                );
-              });
+        {/* All Contacts */}
+        {location.pathname === "/dashboard" && (
+          <>
+            <div className="contacts-page-heading">
+              <h2>All Contacts</h2>
+            </div>
 
-              const address = addressHeader
-                ? String(row[addressHeader] ?? "")
-                : "";
+            <DashboardToolbar
+              searchProfession={searchProfession}
+              onSearchChange={setSearchProfession}
+            />
 
-              const cityState = getCityState(address);
+            {contactListContent}
+          </>
+        )}
 
-              const contact = getRowContact(row);
+        {/* My Contacts */}
+        {location.pathname === "/my-contacts" && (
+          <MyContacts
+            searchProfession={searchProfession}
+            onSearchChange={setSearchProfession}
+            onAddContact={handleAdd}
+            disabled={isAdding || editingIndex !== null || saving}
+          >
+            {contactListContent}
+          </MyContacts>
+        )}
 
-              if (profession.toLowerCase().includes("nurse")) {
-                console.log("NURSE CARD RENDER:", {
-                  contactName,
-                  profession,
-                  originalIndex,
-                  contact: getRowContact(row),
-                  ownerPublicId: row.ContactRequestOwnerId,
-                  contactDisplay: row.ContactDisplay,
-                  contactRequestStatus: row.ContactRequestStatus,
-                });
-              }
-
-              return (
-                <ContactCard
-                  key={originalIndex}
-                  row={row}
-                  originalIndex={originalIndex}
-                  headers={headers}
-                  filterType={filterType}
-                  contactName={contactName}
-                  profession={profession}
-                  cityState={cityState}
-                  expertCount={
-                    expertCounts[
-                      String(row.ContactRequestOwnerId || "").trim() || contact
-                    ] || 0
-                  }
-                  isVerified={isVerifiedContact(row)}
-                  verifiedByName={getVerifiedByName(row)}
-                  isAddedByCurrentUser={isAddedByCurrentUser(row)}
-                  isInExpertList={expertContactIds.includes(contact)}
-                  getDisplayContact={getDisplayContact}
-                  isContactHeader={isContactHeader}
-                  onExpertBadgeClick={handleExpertBadgeClick}
-                  onEdit={handleEdit}
-                  onDelete={handleDelete}
-                  onAddToExpertList={addToExpertList}
-                  onRemoveFromExpertList={removeFromExpertList}
-                  disabled={isAdding || saving}
-                  onRequestContact={handleRequestContact}
-                  isRequestingContact={
-                    requestingOwnerId ===
-                    String(row.ContactRequestOwnerId || "")
-                  }
-                />
-              );
-            })}
-          </div>
+        {/* Expert List */}
+        {location.pathname === "/expert-list" && (
+          <ExpertList
+            searchProfession={searchProfession}
+            onSearchChange={setSearchProfession}
+          >
+            {contactListContent}
+          </ExpertList>
         )}
 
         {/* Add / Edit Contact Popup */}

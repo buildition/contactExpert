@@ -1,4 +1,4 @@
-import LandingHeader from "./components/LandingHeader";
+import Header from "./components/Header";
 import "./ProfilePage.css";
 import Footer from "./components/Footer";
 
@@ -40,7 +40,7 @@ function PrivacySettings({
 
   return (
     <div className="contacts-dashboard profile-dashboard">
-      <LandingHeader
+      <Header
         onLogin={() => {}}
         user={user}
         onLogout={onLogout}

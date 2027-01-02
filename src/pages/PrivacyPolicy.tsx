@@ -1,17 +1,28 @@
 
 import { useNavigate } from "react-router-dom";
-import LandingHeader from "../components/LandingHeader";
+import Header from "../components/Header";
 import Footer from "../components/Footer";
 import "./PrivacyPolicy.css";
 
-function PrivacyPolicy() {
+type PrivacyPolicyProps = {
+  user?: { name: string; profession: string };
+  onLogout?: () => void;
+};
+
+function PrivacyPolicy({ user, onLogout }: PrivacyPolicyProps) {
   const navigate = useNavigate();
 
   return (
     <div className="privacy-page">
-      <LandingHeader
+      <Header
         onLogin={() => navigate("/login")}
         onGetStarted={() => navigate("/signup")}
+        user={user}
+        onLogout={onLogout}
+        onProfileClick={() => navigate("/profile")}
+        onPrivacyClick={() => navigate("/privacy")}
+        onAcceptedContactsClick={() => navigate("/accepted-contacts")}
+        onNotificationClick={() => navigate("/pending-requests")}
         activePage="none"
       />
 

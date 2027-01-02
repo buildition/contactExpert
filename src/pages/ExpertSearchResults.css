@@ -47,7 +47,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin: 10px 0 25px;
+  margin: 10px 24px 15px;
   color: #555;
   font-size: 14px;
 }
@@ -67,10 +67,12 @@
   color: #e32629;
 }
 
+/* Public ContactCard grid */
 .public-experts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 20px;
+  width: 100%;
+  align-items: start;
 }
 
 /* Loading and empty states */
@@ -132,10 +134,7 @@
 
 /* Mobile app-like layout */
 @media (max-width: 768px) {
-  /* LandingHeader is fixed on mobile.
-     Add space so content starts below it. */
   .expert-results-page {
-    /* padding-top: 65px; */
     min-height: 100vh;
   }
 
@@ -179,7 +178,7 @@
     padding: 9px 0;
   }
 
-  /* One expert card per row */
+  /* One ContactCard per row */
   .public-experts-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
@@ -222,30 +221,5 @@
 
   .results-search-summary {
     font-size: 11px;
-  }
-}
-/* Smaller expert card fonts on mobile */
-@media (max-width: 768px) {
-  .public-experts-grid {
-    font-size: 12px;
-  }
-
-  .public-experts-grid h1,
-  .public-experts-grid h2,
-  .public-experts-grid h3 {
-    font-size: 14px;
-    line-height: 1.4;
-  }
-
-  .public-experts-grid p,
-  .public-experts-grid span,
-  .public-experts-grid label {
-    font-size: 11px;
-    line-height: 1.5;
-  }
-
-  .public-experts-grid button {
-    font-size: 11px;
-    padding: 7px 12px;
   }
 }

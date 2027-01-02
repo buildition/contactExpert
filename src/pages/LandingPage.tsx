@@ -1,5 +1,5 @@
 import "./LandingPage.css";
-import LandingHeader from "../components/LandingHeader";
+import Header from "../components/Header";
 import Footer from "../components/Footer";
 import SearchBar from "../components/SearchBar";
 
@@ -35,11 +35,18 @@ const categories = [
 type LandingPageProps = {
   onGetStarted: () => void;
   onLogin: () => void;
+  user?: {
+    name: string;
+    profession: string;
+  };
+  onLogout?: () => void;
 };
 
 function LandingPage({
   onGetStarted,
   onLogin,
+  user,
+  onLogout,
 }: LandingPageProps) {
 
 
@@ -51,10 +58,12 @@ function LandingPage({
     <div className="landing-page">
 
       {/* HEADER */}
-      <LandingHeader
+      <Header
         onLogin={onLogin}
         onGetStarted={onGetStarted}
         activePage="home"
+        user={user}
+        onLogout={onLogout}
       />
 
       {/* HERO SECTION */}

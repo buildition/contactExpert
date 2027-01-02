@@ -1805,3 +1805,45 @@
   align-items: center;
   justify-content: center;
 }
+.contacts-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 12px 24px;
+}
+
+.add-contact-btn {
+  background: #32385d;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-contact-btn:hover {
+  background: #252a49;
+}
+
+.add-contact-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .contacts-page-heading {
+    align-items: center;
+  }
+
+  .add-contact-btn {
+    padding: 9px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}

@@ -1,6 +1,6 @@
 
 import { useNavigate } from "react-router-dom";
-import LandingHeader from "../components/LandingHeader";
+import Header from "../components/Header";
 import Footer from "../components/Footer";
 import "./ContactUs.css";
 
@@ -22,7 +22,7 @@ function ContactUs({
 
   return (
     <div className="contact-us-page">
-        <LandingHeader
+        <Header
           onLogin={() => navigate("/login")}
           onGetStarted={() => navigate("/signup")}
           user={user}
@@ -32,7 +32,7 @@ function ContactUs({
           onAcceptedContactsClick={() => navigate("/accepted-contacts")}
           onNotificationClick={() => navigate("/pending-requests")}
           pendingRequestCount={pendingRequestCount}
-          activePage="none"
+          activePage="contact"
         />
 
       <main className="contact-us-container">
@@ -81,7 +81,7 @@ function ContactUs({
         <div className="contact-us-note">
           <h2>We're Here to Help!</h2>
           <p>
-            Have a question or need assistance with ContactExpert?
+            Have a question or need assistance with Contact Expert?
             Feel free to call or email us. Our team will be happy
             to assist you.
           </p>

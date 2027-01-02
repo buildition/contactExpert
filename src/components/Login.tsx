@@ -5,7 +5,7 @@ import type {
 } from "react";
 import { useNavigate } from "react-router-dom";
 
-import LandingHeader from "./LandingHeader";
+import Header from "./Header";
 import Footer from "./Footer";
 
 import signupExpertImage from "../assets/images/signup-expert.png";
@@ -35,7 +35,7 @@ function Login({
 
   return (
     <div className="login-page">
-      <LandingHeader
+      <Header
         onLogin={() => navigate("/login")}
         activePage="none"
       />

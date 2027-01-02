@@ -6,7 +6,7 @@ import Select from "react-select";
 import { professionGroups } from "../data/professions";
 // import contactExpertLogo from "../assets/images/ContactExpert_Logo.png";
 import { useNavigate } from "react-router-dom";
-import LandingHeader from "./LandingHeader";
+import Header from "./Header";
 import Footer from "./Footer";
 import signupExpertImage from "../assets/images/signup-expert.png";
 import "./Signup.css";
@@ -120,7 +120,7 @@ function Signup({
 
   return (
     <div className="signup-page">
-      <LandingHeader onLogin={() => navigate("/login")} activePage="none" />
+      <Header onLogin={() => navigate("/login")} activePage="none" />
 
       <main className="signup-main">
         <section className="signup-layout">

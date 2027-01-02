@@ -1,14 +1,14 @@
 
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import contactExpertLogo from "../assets/images/ContactExpert_Logo.png";
 import InstallAppButton from "../pages/InstallAppButton";
-import "./LandingHeader.css";
+import "./Header.css";
 
-type LandingHeaderProps = {
+type HeaderProps = {
   onLogin: () => void;
   onGetStarted?: () => void;
-  activePage?: "home" | "none";
+  activePage?: "home" | "about" | "contact" | "none";
 
   // Logged-in user details
   user?: {
@@ -25,7 +25,7 @@ type LandingHeaderProps = {
   profileLabel?: string;
 };
 
-function LandingHeader({
+function Header({
   onLogin,
   onGetStarted,
   activePage = "home",
@@ -37,12 +37,13 @@ function LandingHeader({
   onNotificationClick,
   pendingRequestCount = 0,
   profileLabel = "My Profile",
-}: LandingHeaderProps) {
+}: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const profileDropdownRef = useRef<HTMLDetailsElement>(null);
   const navigate = useNavigate();
 
   const isLoggedIn = Boolean(user);
+  const location = useLocation();
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -248,7 +249,7 @@ function LandingHeader({
         </button>
 
         <Link
-          to={isLoggedIn ? "/dashboard" : "/"}
+          to="/"
           className="landing-logo"
           onClick={closeMenu}
         >
@@ -257,13 +258,46 @@ function LandingHeader({
 
         <nav className="landing-nav">
           <Link
-            to={isLoggedIn ? "/dashboard" : "/"}
-            className={activePage === "home" ? "active-nav" : ""}
+            to="/"
+            className={
+              activePage === "home" || location.pathname === "/experts"
+                ? "active-nav"
+                : ""
+            }
+            onClick={closeMenu}
           >
-            {isLoggedIn ? "Dashboard" : "Home"}
+            Home
           </Link>
-          <Link to="/about">About Us</Link>
-          <Link to="/contact">Contact Us</Link>
+          <Link
+            to="/about"
+            className={activePage === "about" ? "active-nav" : ""}
+          >
+            About Us
+          </Link>
+
+          <Link
+            to="/contact"
+            className={activePage === "contact" ? "active-nav" : ""}
+          >
+            Contact Us
+          </Link>
+          {isLoggedIn && (
+            <>
+              <Link
+                to="/my-contacts"
+                className={location.pathname === "/my-contacts" ? "active-nav" : ""}
+              >
+                My Contacts
+              </Link>
+
+              <Link
+                to="/expert-list"
+                className={location.pathname === "/expert-list" ? "active-nav" : ""}
+              >
+                Expert List
+              </Link>
+            </>
+          )}
         </nav>
 
         {/* Logged-out actions */}
@@ -306,7 +340,9 @@ function LandingHeader({
 
       <aside className={`mobile-menu-drawer ${menuOpen ? "open" : ""}`}>
         <div className="mobile-drawer-header">
-          <img src={contactExpertLogo} alt="ContactExpert" />
+          <Link to="/" onClick={closeMenu} className="landing-logo">
+            <img src={contactExpertLogo} alt="ContactExpert" />
+          </Link>
 
           <button
             type="button"
@@ -320,20 +356,52 @@ function LandingHeader({
 
         <nav className="mobile-drawer-nav">
           <Link
-            to={isLoggedIn ? "/dashboard" : "/"}
-            className={activePage === "home" ? "active" : ""}
+            to="/"
+            className={
+              activePage === "home" || location.pathname === "/experts"
+                ? "active-nav"
+                : ""
+            }
             onClick={closeMenu}
           >
-            {isLoggedIn ? "Dashboard" : "Home"}
+            Home
           </Link>
 
-          <Link to="/about" onClick={closeMenu}>
+          <Link
+            to="/about"
+            className={activePage === "about" ? "active-nav" : ""}
+            onClick={closeMenu}
+          >
             About Us
           </Link>
 
-          <Link to="/contact" onClick={closeMenu}>
+          <Link
+            to="/contact"
+            className={activePage === "contact" ? "active-nav" : ""}
+            onClick={closeMenu}
+          >
             Contact Us
           </Link>
+
+          {isLoggedIn && (
+            <>
+              <Link
+                to="/my-contacts"
+                className={location.pathname === "/my-contacts" ? "active" : ""}
+                onClick={closeMenu}
+              >
+                My Contacts
+              </Link>
+
+              <Link
+                to="/expert-list"
+                className={location.pathname === "/expert-list" ? "active" : ""}
+                onClick={closeMenu}
+              >
+                Expert List
+              </Link>
+            </>
+          )}
 
           <Link to="/privacy-policy" onClick={closeMenu}>
             Privacy Policy
@@ -418,4 +486,4 @@ function LandingHeader({
   );
 }
 
-export default LandingHeader;
+export default Header;

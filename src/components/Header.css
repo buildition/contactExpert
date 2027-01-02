@@ -41,8 +41,8 @@
 
 .landing-nav a:hover,
 .landing-nav .active-nav {
-  color: white;
-  background: #0755a7;
+  color: #ef7900;
+  /* background: #0755a7; */
 }
 
 .landing-header-actions {

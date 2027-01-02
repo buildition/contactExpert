@@ -10,7 +10,7 @@ import ExpertSearchResults from "./pages/ExpertSearchResults";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Terms from "./pages/Terms";
 import ContactUs from "./pages/ContactUs";
-import AboutUs from "./components/AboutUs";
+import AboutUs from "./pages/AboutUs";
 import Login from "./components/Login";
 import Signup from "./components/Signup";
 
@@ -161,12 +161,15 @@ useEffect(() => {
 useEffect(() => {
   const protectedPaths = [
     "/dashboard",
+    "/my-contacts",
+    "/expert-list",
     "/profile",
     "/privacy",
+    "/accepted-contacts",
+    "/pending-requests",
   ];
 
   const authPaths = [
-    "/",
     "/signup",
     "/login",
   ];
@@ -679,7 +682,22 @@ const handleSwitchToLogin = () => {
 
 
 // Public expert search results page
+// Expert search page
 if (location.pathname === "/experts") {
+  // Logged-in users get full dashboard contact cards
+  if (loggedIn) {
+    return (
+      <ExcelData
+        user={user}
+        onLogout={handleLogout}
+        onUpdateUser={handleUpdateUser}
+        isContactVisible={isContactVisible}
+        onVisibilityChange={handlePrivacyChange}
+      />
+    );
+  }
+
+  // Logged-out users get public search results
   return (
     <ExpertSearchResults
       apiUrl={API_URL}
@@ -690,29 +708,57 @@ if (location.pathname === "/experts") {
 
 // Public Privacy Policy page
 if (location.pathname === "/privacy-policy") {
-  return <PrivacyPolicy />;
+  return (
+    <PrivacyPolicy
+      user={loggedIn ? user : undefined}
+      onLogout={handleLogout}
+    />
+  );
 }
 
 // Public Terms & Conditions page
 if (location.pathname === "/terms") {
-  return <Terms />;
+  return (
+    <Terms
+      user={loggedIn ? user : undefined}
+      onLogout={handleLogout}
+    />
+  );
 }
 
 // Contact Us page
-if (!loggedIn && location.pathname === "/contact") {
+if (location.pathname === "/contact") {
   return (
-    <ContactUs />
+    <ContactUs
+      user={loggedIn ? user : undefined}
+      onLogout={handleLogout}
+    />
   );
 }
 
 // About Us page
-if (!loggedIn && location.pathname === "/about") {
+if (location.pathname === "/about") {
   return (
-    <AboutUs />
+    <AboutUs
+      user={loggedIn ? user : undefined}
+      onLogout={handleLogout}
+    />
   );
 }
 
-// Existing logged-in dashboard
+// Home page for both logged-in and logged-out users
+if (location.pathname === "/") {
+  return (
+    <LandingPage
+      onGetStarted={handleGetStarted}
+      onLogin={handleLandingLogin}
+      user={loggedIn ? user : undefined}
+      onLogout={handleLogout}
+    />
+  );
+}
+
+// Logged-in dashboard and protected pages
 if (loggedIn) {
   return (
     <ExcelData
@@ -725,29 +771,8 @@ if (loggedIn) {
   );
 }
 
-  if (!loggedIn && location.pathname === "/") {
-  return (
-    <LandingPage
-      onGetStarted={handleGetStarted}
-      onLogin={handleLandingLogin}
-    />
-  );
- }
-
-
-console.log({
-  name: user.name,
-  profession: user.profession,
-  contact: user.contact,
-  passwordLength: user.password.length,
-  address: user.address,
-  contactStatus,
-  contactExists,
-  checkingContact,
-  isSignupDisabled,
-});
-
-if (!loggedIn && location.pathname === "/login") {
+// Login page
+if (location.pathname === "/login") {
   return (
     <Login
       contact={user.contact}
@@ -776,6 +801,41 @@ if (!loggedIn && location.pathname === "/login") {
     />
   );
 }
+
+// Signup page
+if (location.pathname === "/signup") {
+  return (
+    <Signup
+      user={user}
+      customProfession={customProfession}
+      isOtherProfession={isOtherProfession}
+      message={message}
+      showNameError={showNameError}
+      nameError={nameError}
+      showMobileError={showMobileError}
+      contactExists={contactExists}
+      contactStatus={contactStatus}
+      checkingContact={checkingContact}
+      isSignupDisabled={isSignupDisabled}
+      onChange={handleChange}
+      onCustomProfessionChange={setCustomProfession}
+      onProfessionChange={handleProfessionChange}
+      onAddressChange={handleSignupAddressChange}
+      onMessage={handleSignupMessage}
+      onSubmit={handleSignup}
+      onSwitchToLogin={handleSwitchToLogin}
+    />
+  );
+}
+
+return (
+  <LandingPage
+    onGetStarted={handleGetStarted}
+    onLogin={handleLandingLogin}
+    user={loggedIn ? user : undefined}
+    onLogout={handleLogout}
+  />
+);
 
 
 // SIGNUP FORM - KEEPING YOUR EXISTING FUNCTIONALITY
@@ -806,6 +866,8 @@ if (!loggedIn && location.pathname === "/signup") {
 return <LandingPage
   onGetStarted={handleGetStarted}
   onLogin={handleLandingLogin}
+  user={loggedIn ? user : undefined}
+  onLogout={handleLogout}
 />;
 }
 

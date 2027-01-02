@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import "./ProfilePage.css";
 import Select from "react-select";
-import LandingHeader from "./components/LandingHeader";
+import Header from "./components/Header";
 import { professionGroups } from "./data/professions";
 import Footer from "./components/Footer";
 
@@ -140,7 +140,7 @@ function ProfilePage({
     <div className="contacts-dashboard profile-dashboard">
       {/* Dashboard Header */}
       {/* Common Logged-in Header */}
-      <LandingHeader
+      <Header
         onLogin={() => {}}
         user={user}
         onLogout={onLogout}

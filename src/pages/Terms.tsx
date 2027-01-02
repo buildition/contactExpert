@@ -1,15 +1,30 @@
 
 import { useNavigate } from "react-router-dom";
-import LandingHeader from "../components/LandingHeader";
+import Header from "../components/Header";
 import Footer from "../components/Footer";
 import "./Terms.css";
 
-function Terms() {
+type TermsProps = {
+  user?: { name: string; profession: string };
+  onLogout?: () => void;
+};
+
+function Terms({ user, onLogout }: TermsProps) {
   const navigate = useNavigate();
 
   return (
     <div className="terms-page">
-      <LandingHeader onLogin={() => navigate("/login")} activePage="none" />
+      <Header
+        onLogin={() => navigate("/login")}
+        onGetStarted={() => navigate("/signup")}
+        user={user}
+        onLogout={onLogout}
+        onProfileClick={() => navigate("/profile")}
+        onPrivacyClick={() => navigate("/privacy")}
+        onAcceptedContactsClick={() => navigate("/accepted-contacts")}
+        onNotificationClick={() => navigate("/pending-requests")}
+        activePage="none"
+      />
 
       <main className="terms-container">
         <div className="terms-header">

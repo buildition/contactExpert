@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import LandingHeader from "../components/LandingHeader";
+import Header from "../components/Header";
 import Footer from "../components/Footer";
 import "./AboutUs.css";
 
@@ -21,7 +21,7 @@ function AboutUs({
 
   return (
     <div className="about-us-page">
-        <LandingHeader
+        <Header
           onLogin={() => navigate("/login")}
           onGetStarted={() => navigate("/signup")}
           user={user}
@@ -31,7 +31,7 @@ function AboutUs({
           onAcceptedContactsClick={() => navigate("/accepted-contacts")}
           onNotificationClick={() => navigate("/pending-requests")}
           pendingRequestCount={pendingRequestCount}
-          activePage="none"
+          activePage="about"
         />
 
       <main>
